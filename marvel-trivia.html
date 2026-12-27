@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marvel trivia showdown</title>
+<meta name="claude:search" content="A Marvel trivia game played like Jeopardy, on a comic-book board of six categories and five dollar values. One to six players buzz in, answer by picking a choice, typing or saying it aloud, find Daily Doubles, bet on a final clue and collect six cosmic stones. 180 clues on the films, shows and comics, each with the story behind it. Also: quiz game, party game, MCU quiz, superhero trivia night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --ground:light-dark(#d5161f,#4a070c);--dot:light-dark(#b80d16,#5e0c12);--paper:light-dark(#fff,#211315);--ink:light-dark(#170d0e,#fff4ee);
+ --line:light-dark(#170d0e,#120506);--soft:light-dark(#5b4a4b,#cdb9b5);--hot:#ffd60a;--onhot:#170d0e;--good:light-dark(#0c7a3b,#5fdc8f);--bad:light-dark(#c01019,#ff8d86);
+ --show:Bangers,"Arial Narrow",Impact,sans-serif;--tight:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);color:var(--ink);font:500 17px/1.45 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip;
+ background:var(--ground) radial-gradient(var(--dot) 28%,transparent 30%) 0 0/14px 14px}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #1273d6;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg{display:block}
+#root{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#app{width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px max(16px,2vw) 0;max-width:1320px;margin:0 auto}
+
+/* buttons */
+.b{min-height:46px;padding:8px 20px;background:var(--paper);color:var(--ink);border:3px solid var(--line);font-weight:700}
+.b.hot{background:var(--hot);color:var(--onhot)}
+.b.big{font:400 26px/1 var(--show);letter-spacing:.03em;padding:14px 28px 11px}
+.b:hover{background:var(--hot);color:var(--onhot)}
+.b:disabled{opacity:.45;cursor:default;background:var(--paper);color:var(--ink)}
+.b.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* top bar */
+header{display:flex;align-items:center;gap:6px 14px;color:#fff;flex-wrap:wrap}
+header h1{font:400 30px/1 var(--show);letter-spacing:.03em;margin-right:auto}
+header button{min-height:44px;background:none;border:0;color:#fff;font-weight:700;padding:6px 10px;text-decoration:underline;text-underline-offset:4px}
+header button:hover{color:var(--hot)}header button:disabled{opacity:.5;cursor:default;color:#fff}
+.say{flex:1 0 100%;font-weight:600;font-size:17px;min-height:1.45em}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(58px,1fr));background:var(--line);border:5px solid var(--line);gap:5px;min-height:min(560px,70vh)}
+.cat{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+.cat h2{background:var(--c);color:var(--t);font:700 19px/1.05 var(--tight);padding:10px 8px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:78px}
+.cat h2 button{font:600 15px/1 var(--tight);background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:4px 10px}
+.tile{border:0;background:var(--paper);font:400 clamp(28px,3.6vw,46px)/1 var(--show);letter-spacing:.02em;padding:4px 0 0}
+.tile:hover:enabled,.tile:focus-visible{background:var(--hot);color:var(--onhot);outline-offset:-6px}
+.tile:disabled{cursor:default;background:var(--ground) radial-gradient(var(--dot) 34%,transparent 36%) 0 0/10px 10px;color:transparent}
+.deal .tile{animation:in .3s both;animation-delay:calc(var(--i)*22ms)}
+@keyframes in{from{transform:scale(.2);opacity:0}}
+
+/* players */
+.desk{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,30%),1fr));gap:5px;background:var(--line);padding:5px;margin:0 max(-16px,-2vw);z-index:2}
+.p{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;border:0;background:var(--paper);padding:8px 12px;min-height:62px}
+.p svg.em{width:36px;height:36px;grid-row:span 2}
+.p b{font-weight:700;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p i{font:400 26px/1 var(--show);letter-spacing:.02em;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.p i svg{width:14px;height:18px}.p i svg:first-of-type{margin-left:6px}
+.p.on{background:var(--hot);color:var(--onhot)}
+.p.off{opacity:.55}
+.p.go{background:var(--hot);color:var(--onhot);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{background:#fff}}
+kbd{font:700 14px/1 var(--tight);border:2px solid;padding:2px 6px;margin-left:6px;display:inline-block}
+
+/* clue */
+.clue{background:var(--paper);border:5px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:min(560px,70vh);animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.86);opacity:.2}}
+.clue>h2{background:var(--c,var(--hot));color:var(--t,var(--onhot));font:700 22px/1.1 var(--tight);padding:12px 20px;border-bottom:5px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}
+.clue>h2 span{font:400 30px/1 var(--show);letter-spacing:.02em}
+.time{height:12px;border-bottom:5px solid var(--line);box-sizing:content-box;background:var(--paper)}
+.time div{height:100%;background:var(--hot);width:100%}
+.in{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:24px;align-items:flex-start;width:100%;max-width:1140px;margin:auto 0;position:relative}
+.q{font-weight:600;font-size:clamp(24px,3.5vw,42px);line-height:1.18;text-wrap:pretty}
+.q.small{font-size:clamp(19px,2.2vw,24px);color:var(--soft);line-height:1.3}
+.big{font:400 clamp(38px,6vw,72px)/1 var(--show);letter-spacing:.02em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;width:100%}
+.opts button{min-height:62px;text-align:left;background:var(--paper);border:3px solid var(--line);padding:10px 16px;font-weight:700;font-size:19px;line-height:1.2}
+.opts button:hover:enabled{background:var(--hot);color:var(--onhot)}
+.opts button:disabled{cursor:default}.opts button.x{text-decoration:line-through;opacity:.45}
+:root[data-theme=dark] :is(.b,.opts button,.field,.seg span){border-color:#7a5a58}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.b,.opts button,.field,.seg span){border-color:#7a5a58}}
+.field{min-height:52px;font-size:19px;font-weight:600;background:var(--paper);border:3px solid var(--line);padding:8px 14px;width:100%}
+form{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:640px}form .field{flex:1 1 220px}
+.fact{border-left:0;font-size:18px;max-width:64ch;color:var(--ink)}
+.burst{align-self:flex-start;font:400 34px/1 var(--show);letter-spacing:.03em;color:#170d0e;background:var(--hot);padding:34px 48px 30px;margin:-12px 0 -8px -20px;transform:rotate(-5deg);
+ clip-path:polygon(50% 0,58% 16%,72% 3%,74% 20%,92% 12%,87% 30%,100% 38%,89% 50%,99% 66%,85% 68%,90% 90%,73% 80%,68% 99%,56% 84%,44% 100%,38% 83%,22% 95%,23% 78%,5% 84%,13% 65%,0 56%,12% 45%,2% 28%,18% 28%,14% 8%,31% 18%,38% 2%)}
+.burst.no{background:#1273d6;color:#fff}
+.good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+
+@media(min-width:900px){.in:has(.burst){padding-right:430px}.burst{position:absolute;right:36px;top:50%;translate:0 -50%;margin:0;font-size:58px;padding:88px 74px 78px;min-width:350px;text-align:center}}
+
+/* results and lists */
+ul{list-style:none;margin:0;padding:0;width:100%}
+.stand li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:3px solid var(--line)}
+.stand svg.em{width:40px;height:40px}.stand b{font-size:20px;line-height:1.2}.stand strong{font:400 34px/1 var(--show);letter-spacing:.02em}
+.stand small{display:block;font-size:15px;color:var(--soft);font-weight:500}
+.stand .gems{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.gems svg{width:15px;height:19px}
+.study li{padding:14px 0;border-top:3px solid var(--line);display:grid;gap:4px;max-width:80ch}
+.sheet{background:var(--paper);border:5px solid var(--line);padding:clamp(20px,4vw,44px);display:grid;gap:26px;align-content:start}
+.sheet h3{font:400 28px/1 var(--show);letter-spacing:.02em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:32px}
+
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.poster{position:relative;background:#ff8a1f;border-right:6px solid var(--line);overflow:hidden}
+.poster svg{position:absolute;inset:0;width:100%;height:100%}
+.setup{padding:clamp(18px,2.6vw,36px) clamp(18px,3.4vw,48px);display:grid;gap:16px;align-content:center;color:#fff;max-width:680px}
+.setup h1{font:400 clamp(42px,5vw,64px)/.94 var(--show);letter-spacing:.02em}
+.setup p{max-width:60ch;font-size:16px;line-height:1.35}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend,.lab{font-weight:700;padding:0;margin-bottom:6px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;color:var(--ink)}
+.names div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;background:var(--paper);border:3px solid var(--line);align-items:center}
+.names svg{width:30px;height:30px;margin:auto}.names input{border:0;background:none;min-height:46px;font-size:18px;font-weight:600;width:100%}
+.names div button{background:none;border:0;min-height:46px;padding:0 14px;text-decoration:underline;text-underline-offset:3px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:3px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px;line-height:1.15;text-align:center}
+.seg input:checked+span{background:var(--hot);color:var(--onhot)}.seg input:focus-visible+span{outline:4px solid #fff;outline-offset:1px}
+.setup .hint{font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px 18px}
+
+dialog{border:5px solid var(--line);background:var(--paper);color:var(--ink);padding:26px;width:min(430px,calc(100vw - 32px))}
+dialog::backdrop{background:#170d0ecc}
+dialog form{display:grid;gap:16px}dialog h2{font:400 30px/1.05 var(--show);letter-spacing:.02em}
+
+@media(max-width:900px){.start{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(230px,44vw,360px) auto}.poster{border-right:0;border-bottom:6px solid var(--line)}.setup{max-width:none;align-content:start}}
+@media(max-width:680px){
+ .board{grid-template-columns:minmax(0,1fr);grid-template-rows:none;min-height:0;gap:4px;border-width:4px}
+ .cat{grid-row:auto;grid-template-rows:auto 50px;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .cat h2{grid-column:1/-1;min-height:32px;padding:5px 10px;flex-direction:row;justify-content:space-between;text-align:left;font-size:18px}
+ .cat h2 button{min-height:30px;padding:2px 6px}
+ .tile{font-size:clamp(18px,5.3vw,24px)}
+ header h1{flex:1 0 100%}header button{padding:6px 14px 6px 0;font-size:16px}header{gap:0 6px}
+ .clue{min-height:0}.desk{grid-template-columns:repeat(auto-fit,minmax(min(108px,30%),1fr))}
+ .p{padding:6px 8px;gap:0 6px;min-height:54px}.p svg.em{width:26px;height:26px}.p b{font-size:15px}.p i{font-size:21px}.p kbd{display:none}
+ .in{justify-content:flex-start;gap:18px}.stand li{grid-template-columns:34px minmax(0,1fr) auto}.stand svg.em{width:32px;height:32px}.stand strong{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="gem" viewBox="0 0 30 38"><path fill="currentColor" d="M15 0 28 9v20L15 38 2 29V9z"/><path fill="#fff" opacity=".55" d="M15 0 28 9l-7 5H9L2 9z"/><path fill="#000" opacity=".28" d="M28 9v20L15 38l6-14V14z"/><path fill="#000" opacity=".12" d="M2 29l7-5h12l-6 14z"/><path fill="none" stroke="#170d0e" stroke-width="2" d="M15 1 27 9.500v19L15 37 3 28.500v-19z"/></symbol>
+ <symbol id="e0" viewBox="0 0 48 48"><path fill="currentColor" d="M6 6h32l5 5v12l-5 4H6l-4-4V10zM19 29h8v15h-8z"/><path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.500" d="M8 11h28M20 33l6 3M20 38l6 3"/></symbol>
+ <symbol id="e1" viewBox="0 0 48 48"><path fill="currentColor" d="M24 2c6 4 12 5 19 5 0 18-5 31-19 39C10 38 5 25 5 7c7 0 13-1 19-5z"/><path fill="#fff" fill-opacity=".85" d="m24 11 3.500 8h8.500l-7 5.500 2.800 8.500L24 28l-7.800 5 2.800-8.500-7-5.500h8.500z"/></symbol>
+ <symbol id="e2" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.500" d="M24 2v44M5 13l38 22M43 13 5 35M24 13c-3 3-6 5-10 5.500 1.500 4 1.500 7 0 11 4 .5 7 2.500 10 5.500 3-3 6-5 10-5.500-1.500-4-1.500-7 0-11-4-.5-7-2.500-10-5.500zM24 5c-5 5-11 8-18 9 2.500 7 2.500 13 0 20 7 1 13 4 18 9 5-5 11-8 18-9-2.500-7-2.500-13 0-20-7-1-13-4-18-9z"/></symbol>
+ <symbol id="e3" viewBox="0 0 48 48"><path fill="currentColor" d="M29 1 7 27h13l-5 20 26-28H27z"/></symbol>
+ <symbol id="e4" viewBox="0 0 48 48"><path fill="currentColor" d="M11 3c3 14 2 28-6 42C5 31 6 17 11 3zM25 1c3 16 1 31-7 46 0-16 1-31 7-46zM40 3c3 14 0 28-9 42 0-15 2-29 9-42z"/></symbol>
+ <symbol id="e5" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="5" d="M24 5a19 19 0 1 0 .1 0z"/><path fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="7 3.200" d="M24 13.500a10.500 10.500 0 1 0 .1 0z"/><circle cx="24" cy="24" r="4" fill="currentColor"/></symbol>
+</svg>
+<div id="root"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<dialog id="dlg"></dialog>
+
+<script>
+// Question bank. Each category: n = name, k = 's' (screen) or 'c' (comics), q = five clues from $200 to $1000.
+// Each clue: [clue, answer, other accepted typed answers, three wrong choices, the story behind it]. Lists use | between items.
+const CATS = [
+{n:'Infinity Stones', k:'s', q:[
+['This stone rides in Loki’s scepter in 2012 and ends up set in Vision’s forehead.','The Mind Stone','mind|yellow stone','The Soul Stone|The Reality Stone|The Power Stone','Hydra’s experiments with the scepter in Sokovia also gave Wanda and Pietro Maximoff their powers.'],
+['The Red Skull keeps watch over the Soul Stone on this bleak planet.','Vormir','','Morag|Xandar|Titan','Hugo Weaving played the Red Skull in 2011. Ross Marquand took over for Infinity War and Endgame.'],
+['Peter Quill lifts the orb holding the Power Stone from a vault on this ruined planet.','Morag','','Knowhere|Vormir|Contraxia','The theft happens in 2014, which is why Rhodes and Nebula travel to that year in Endgame.'],
+['The Dark Elves used this name for the Reality Stone in its red, liquid form.','The Aether','aether|ether','The Convergence|The Tesseract|The Darkforce','Malekith wanted to release it when the Nine Realms lined up. The Asgardians later handed it to the Collector.'],
+['Thanos forced this dwarf king of Nidavellir to forge the Infinity Gauntlet, then ruined his hands.','Eitri','etri|eitri the dwarf','Brokk|Volstagg|Surtur','Peter Dinklage plays him. He says 300 dwarves lived on the ring and Thanos killed all the others anyway.']]},
+{n:'After the credits', k:'s', q:[
+['Nick Fury waits in Tony Stark’s house to discuss the “Avenger Initiative” after this 2008 film.','Iron Man','ironman|iron man 1','The Incredible Hulk|Iron Man 2|Thor','It was Samuel L. Jackson’s first scene as Fury. The Ultimates comics had already redrawn Fury to look like him.'],
+['The team silently eats this food at the very end of The Avengers.','Shawarma','schwarma|shwarma','Falafel|Pizza|Cheeseburgers','It was shot after the Los Angeles premiere. Chris Evans hides his face because he wore a prosthetic jaw over a beard grown for Snowpiercer.'],
+['At the end of Infinity War, Fury’s dropped pager lights up with this hero’s emblem.','Captain Marvel','carol danvers|danvers','Doctor Strange|Black Widow|Nova','Her own film, set in 1995, came out less than a year later and showed how Fury got the pager.'],
+['Harry Styles turns up in the middle of the Eternals credits as this brother of Thanos.','Eros','starfox|eros starfox','Adam Warlock|Kronos|Ikaris','He is introduced by Pip the Troll, voiced by Patton Oswalt. In the comics Eros joined the Avengers as Starfox.'],
+['The last scene of Ant-Man and the Wasp finds a giant ant alone in Scott’s house playing this.','The drums','drum|drum kit|drum set|drums','A keyboard|A guitar|A trumpet','An emergency broadcast is on the TV behind it: Thanos has just snapped his fingers.']]},
+{n:'Who said it?', k:'s', q:[
+['“I am inevitable.”','Thanos','','Ultron|Kang|Hela','He says it twice in Endgame. The second time he snaps and nothing happens, because Tony has the stones.'],
+['“I can do this all day.”','Steve Rogers','captain america|cap|rogers','Bucky Barnes|Sam Wilson|Tony Stark','He first says it in an alley in 1940s Brooklyn, before the serum. In Endgame he has to hear it from his own 2012 self.'],
+['“That’s my secret, Captain. I’m always angry.”','Bruce Banner','hulk|the hulk|banner','Tony Stark|Clint Barton|Thor','He then turns and stops a Chitauri Leviathan with one punch in the Battle of New York.'],
+['“What is grief, if not love persevering?”','Vision','the vision','Wanda Maximoff|Doctor Strange|Agatha Harkness','The line is from episode eight of WandaVision, in a flashback set after Pietro’s death.'],
+['“We never lose our demons. We only learn to live above them.”','The Ancient One','ancient one|the sorcerer supreme','Wong|Kaecilius|Odin','She says it to Mordo in Doctor Strange (2016). Tilda Swinton plays her.']]},
+{n:'Before the MCU', k:'s', q:[
+['Wesley Snipes played this half-vampire hunter in a 1998 hit.','Blade','the daywalker','Morbius|Ghost Rider|Hannibal King','Blade’s success helped convince Hollywood that Marvel characters could sell tickets, two years before X-Men.'],
+['He was the Green Goblin to Tobey Maguire’s Spider-Man in 2002.','Willem Dafoe','dafoe|william dafoe','James Franco|Thomas Haden Church|Alfred Molina','He came back for No Way Home nineteen years later, in 2021.'],
+['Six years before he was Captain America, Chris Evans first played this Marvel hero.','The Human Torch','johnny storm|human torch','Cyclops|Iceman|Angel','He did it in 2005 and 2007, then returned to the part in Deadpool & Wolverine in 2024.'],
+['This Star Wars creator was executive producer of 1986’s Howard the Duck.','George Lucas','lucas','Steven Spielberg|Irvin Kershner|Gary Kurtz','Lea Thompson starred. It was the first Marvel character to lead a big-studio feature film.'],
+['This low-budget movie legend was executive producer of a 1994 Fantastic Four film that was never released.','Roger Corman','corman','Lloyd Kaufman|Ed Wood|Menahem Golan','It was made on a tiny budget and is widely described as a way for Constantin Film to hold on to the rights. Bootlegs have circulated ever since.']]},
+{n:'Marvel on TV', k:'s', q:[
+['Nosy neighbor Agnes in WandaVision turns out to be this witch.','Agatha Harkness','agatha|harkness','Jennifer Kale|Morgan le Fay|Lilia Calderu','In the comics she was Franklin Richards’s nanny. Kathryn Hahn got her own series, Agatha All Along, in 2024.'],
+['The Time Variance Authority’s cheerful cartoon clock has this name.','Miss Minutes','ms minutes|mrs minutes','Little Miss Tempo|Lady Hours|Tick-Tock','Tara Strong voices her with a thick Southern accent.'],
+['This former star of Doctor Who played the mind-controlling Kilgrave in Jessica Jones.','David Tennant','tennant','Matt Smith|Peter Capaldi|Christopher Eccleston','In the comics Kilgrave is the Purple Man, and his skin really is purple. The show hinted at it with his suits and the lighting.'],
+['Marc Spector serves this Egyptian god of the moon in Moon Knight.','Khonshu','konshu|khonsu|khonshou','Ammit|Anubis|Taweret','F. Murray Abraham supplied the voice. The skull on the towering costume is that of a bird.'],
+['Skye, from Agents of S.H.I.E.L.D., is Daisy Johnson, known by this one-word code name.','Quake','','Mockingbird|Tremor|Songbird','Daisy debuted in the comic Secret War #2 in 2004, created by Brian Michael Bendis and Gabriele Dell’Otto.']]},
+{n:'MCU villains', k:'s', q:[
+['Michael Keaton’s Adrian Toomes flies as this villain in Spider-Man: Homecoming.','The Vulture','vulture','The Falcon|Birdman|The Hobgoblin','Keaton had already played Batman and the washed-up star of Birdman.'],
+['This two-time Oscar winner plays Hela, the goddess of death, in Thor: Ragnarok.','Cate Blanchett','blanchett|kate blanchett','Tilda Swinton|Eva Green|Nicole Kidman','The film makes Hela Odin’s first child. In the comics and in Norse myth she is linked to Loki instead.'],
+['Helmut Zemo turns the Avengers on each other because his family died in this fictional country.','Sokovia','','Latveria|Genosha|Madripoor','The country was invented for the films. Ultron lifted its capital into the sky in 2015.'],
+['Obadiah Stane builds a bigger suit from Tony’s first design and becomes this villain.','Iron Monger','ironmonger|the iron monger','War Machine|Crimson Dynamo|Titanium Man','Jeff Bridges played him, and has said that parts of the script were being written on the day.'],
+['Gorr, played by Christian Bale, kills gods with this cursed weapon.','The Necrosword','necrosword|all black|all-black the necrosword|necro sword','The Ebony Blade|Gungnir|The Twilight Sword','In the comics the blade is called All-Black and was made by Knull, god of the symbiotes. Jason Aaron wrote Gorr’s story in 2012.']]},
+{n:'Stark tech', k:'s', q:[
+['He voiced J.A.R.V.I.S. for years before getting to appear on screen as Vision.','Paul Bettany','bettany','James Spader|Benedict Cumberbatch|Tom Hiddleston','He has joked about how well he was paid for so little time in a recording booth.'],
+['Once J.A.R.V.I.S. becomes part of Vision, this A.I. takes over inside Tony’s helmet.','F.R.I.D.A.Y.','friday','K.A.R.E.N.|J.O.C.A.S.T.A.|H.O.M.E.R.','Kerry Condon voices her. The name nods to the phrase “girl Friday”.'],
+['In Iron Man 2, Tony finds the design of a new element hidden in his father’s model of this event.','The Stark Expo','stark expo|expo|1974 stark expo','The World Science Fair|The Hammer Convention|The Manhattan Project','The element replaced the palladium that was poisoning him.'],
+['Peter Parker inherits these smart glasses, whose name stands for “Even Dead, I’m the Hero.”','E.D.I.T.H.','edith|edith glasses','K.A.R.E.N.|F.R.I.D.A.Y.|G.L.A.D.Y.S.','They also controlled an armed drone network, which Peter handed to Mysterio in Far From Home.'],
+['Tony gave this woman’s name to the orbiting platform that delivers his Hulkbuster armor.','Veronica','','Betty|Pepper|Natasha','Joss Whedon explained the joke: Banner once loved a Betty, and in Archie Comics the opposite of Betty is Veronica.']]},
+{n:'Asgard', k:'s', q:[
+['Hela crushes this hammer with one hand.','Mjolnir','mjölnir|mjolner|mjollnir|thors hammer','Stormbreaker|Gungnir|Hofund','Shards of it later rebuild themselves for Jane Foster in Love and Thunder.'],
+['Idris Elba plays this all-seeing guardian of the Bifrost.','Heimdall','heimdal','Hogun|Fandral|Balder','He uses the last of his strength to send the Hulk to Earth at the start of Infinity War.'],
+['Loki finds out that his real father is Laufey, king of these beings.','The Frost Giants','frost giants|frost giant|jotun|jotnar','The Dark Elves|The Fire Demons|The Chitauri','In Norse myth Laufey is Loki’s mother. Marvel’s comics changed Laufey to a giant king.'],
+['Putting this demon’s crown in the Eternal Flame brings about Ragnarok.','Surtur','surtr|surter','Malekith|Mephisto|Fenris','Clancy Brown voices him. Thor chooses to release him because destroying Asgard is the only way to stop Hela.'],
+['Two screaming goats pull Thor’s boat in Love and Thunder: Toothgnasher and this one.','Toothgrinder','tooth grinder','Bonecrusher|Skullcleaver|Hoofthunder','They come from the comics and from Norse myth, where the goats are Tanngnjóstr and Tanngrisnir.']]},
+{n:'Wakanda', k:'s', q:[
+['Wakanda’s wealth comes from a meteorite made of this metal.','Vibranium','','Adamantium|Uru|Carbonadium','The metal first turned up in Daredevil #13 in early 1966, months before readers had heard of Wakanda.'],
+['Okoye leads this all-female royal guard.','The Dora Milaje','dora milaje','The Midnight Angels|The War Dogs|The Hatut Zeraze','The name means “the adored ones”. Christopher Priest introduced them in his 1998 comics run.'],
+['M’Baku leads this mountain tribe, which stayed apart from the rest of Wakanda.','The Jabari','jabari|jabari tribe','The River Tribe|The Border Tribe|The Merchant Tribe','They reject vibranium and worship Hanuman, a gorilla god. In the comics M’Baku is the villain Man-Ape.'],
+['Namor rules this underwater kingdom in Wakanda Forever.','Talokan','talocan|tlalocan','Atlantis|Lemuria|Attilan','The comics call his home Atlantis. The film drew on Tlālōcān, a paradise of the Aztec rain god.'],
+['The panther goddess of Wakanda has this name.','Bast','bastet','Sekhmet|Ammit|Hathor','She is borrowed from ancient Egypt. In Love and Thunder she is seated among the gods in Omnipotence City.']]},
+{n:'Guardians of the Galaxy', k:'s', q:[
+['He is the voice of Groot.','Vin Diesel','diesel','Bradley Cooper|Dave Bautista|Dwayne Johnson','He also recorded “I am Groot” in several other languages for foreign versions of the film.'],
+['Yondu’s crew took young Peter Quill from Earth in 1988 with this Sony music player in his hand.','A Walkman','walkman|sony walkman|cassette player','A Discman|A MiniDisc player|A boombox','Ego crushes it in Vol. 2, and Peter ends up with a Zune that holds 300 songs.'],
+['The Guardians buy this mining colony built inside the severed head of a Celestial.','Knowhere','nowhere|know where','Contraxia|Halfworld|Sovereign','Its comics debut came in Nova in 2008, with a talking dog named Cosmo as security chief.'],
+['This villain of Vol. 3 created Rocket while trying to build a perfect society.','The High Evolutionary','high evolutionary','The Collector|Ego|Ronan','Chukwudi Iwuji plays him. In the comics he is Herbert Wyndham, who first appeared in Thor in 1966.'],
+['This otter was Rocket’s closest friend when they were both test animals.','Lylla','lyla|lila|lilla','Teefs|Floor|Cosmo','She and Rocket share an early comics appearance, The Incredible Hulk #271 from 1982. Linda Cardellini voices her.']]},
+{n:'Casting call', k:'s', q:[
+['In 2024 this actor was unveiled as Doctor Doom, five years after his other Marvel role ended.','Robert Downey Jr.','robert downey jr|robert downey|rdj|downey','Pedro Pascal|Mads Mikkelsen|Cillian Murphy','He took off a green-hooded mask on stage at San Diego Comic-Con and said, “New mask, same task.”'],
+['After William Hurt’s death, this screen legend took over as Thaddeus Ross.','Harrison Ford','ford','Kurt Russell|Michael Douglas|Sam Elliott','Ford plays Ross as U.S. president, and as the Red Hulk, in Captain America: Brave New World.'],
+['Don Cheadle became James Rhodes in Iron Man 2, replacing this actor.','Terrence Howard','howard|terence howard','Anthony Mackie|Derek Luke|Jamie Foxx','In the first film Howard looks at a spare suit and says, “Next time, baby.”'],
+['Gemma Chan played the Kree sniper Minn-Erva, then came back to the MCU as this Eternal.','Sersi','cersi|circe','Thena|Ajak|Makkari','Her two Marvel films, Captain Marvel and Eternals, came out in 2019 and 2021.'],
+['Before he was announced as Blade, Mahershala Ali played this Harlem crime boss in Luke Cage.','Cottonmouth','cornell stokes|cornell cottonmouth stokes|stokes','Diamondback|Bushmaster|Shades','He won his first Oscar, for Moonlight, a few months after the show came out.']]},
+{n:'Songs and scores', k:'s', q:[
+['“Back in Black,” the first song heard in the MCU, is by this Australian band.','AC/DC','acdc|ac dc','INXS|Midnight Oil|Jet','Iron Man 2 leaned in: its soundtrack album is made up entirely of AC/DC songs.'],
+['Led Zeppelin’s “Immigrant Song” blasts through two fights in this Marvel film.','Thor: Ragnarok','ragnarok|thor 3','Guardians of the Galaxy|Avengers: Endgame|Thor: Love and Thunder','The lyrics mention Valhalla and “the hammer of the gods”. The band rarely licenses its music.'],
+['Baby Groot dances to this Electric Light Orchestra hit in the opening of Guardians Vol. 2.','“Mr. Blue Sky”','mr blue sky|mister blue sky|blue sky','“Don’t Bring Me Down”|“Livin’ Thing”|“Evil Woman”','James Gunn did the motion capture for Baby Groot’s dance.'],
+['This Swedish composer won an Oscar for the score of Black Panther.','Ludwig Göransson','goransson|ludwig goransson|goranson','Hans Zimmer|Max Martin|Alan Silvestri','He traveled to Senegal with musician Baaba Maal to record. He won again for Oppenheimer.'],
+['Captain America’s stage number, “Star Spangled Man,” has music by this Disney legend.','Alan Menken','menken','Randy Newman|Robert Sherman|Alan Silvestri','Menken wrote it with lyricist David Zippel, his partner on Hercules.']]},
+{n:'Fox’s X-Men films', k:'s', q:[
+['Hugh Jackman first popped his claws in 2000 as this mutant.','Wolverine','logan|james howlett','Sabretooth|Cyclops|Beast','Dougray Scott had been cast first, but Mission: Impossible 2 ran over schedule.'],
+['Ian McKellen and Michael Fassbender both played this master of magnetism.','Magneto','erik lehnsherr|max eisenhardt|erik','Professor X|Apocalypse|Sebastian Shaw','Both X-Men (2000) and First Class (2011) open with the same scene of him as a boy in a concentration camp.'],
+['Laura, the girl Logan protects in the 2017 film, has this code number.','X-23','x23|x 23|23','X-24|X-11|X-10','Dafne Keen played her again in Deadpool & Wolverine.'],
+['In the film Days of Future Past, this mutant sends Wolverine’s mind back to 1973.','Kitty Pryde','shadowcat|kitty|kitty pride|katherine pryde','Rogue|Jean Grey|Blink','In the original 1981 comic, it is Kitty’s own mind that makes the trip.'],
+['Quicksilver rearranges a Pentagon kitchen gunfight to this Jim Croce song.','“Time in a Bottle”','time in a bottle','“Operator”|“I Got a Name”|“Bad, Bad Leroy Brown”','Evan Peters’s slow-motion scene was shot with cameras running at thousands of frames a second.']]},
+{n:'Spider-Man on screen', k:'s', q:[
+['This Brooklyn teenager is the hero of Into the Spider-Verse.','Miles Morales','miles|morales','Ned Leeds|Peter Parker|Flash Thompson','He debuted in the comics in 2011, created by Brian Michael Bendis and Sara Pichelli.'],
+['Tom Holland first wore the costume in this 2016 film.','Captain America: Civil War','civil war|captain america 3','Spider-Man: Homecoming|Avengers: Age of Ultron|Doctor Strange','He swings in at the airport in Germany and steals Captain America’s shield.'],
+['He plays J. Jonah Jameson in both the Sam Raimi trilogy and the MCU.','J.K. Simmons','jk simmons|simmons|j k simmons','Bruce Campbell|Bill Nunn|Ted Raimi','His first MCU scene comes in the credits of Far From Home, where Jameson runs an angry news website.'],
+['Spider-Man 2099, leader of the Spider-Society, has this real name.','Miguel O’Hara','miguel ohara|miguel|ohara|o hara','Ben Reilly|Peter B. Parker|Hobie Brown','Oscar Isaac voices him. In the comics he was one of the first Latino heroes to lead a Marvel series, in 1992.'],
+['Peter wrestles Bonesaw McGraw in the 2002 film. This real pro wrestler played Bonesaw.','“Macho Man” Randy Savage','randy savage|macho man|macho man randy savage|savage','Hulk Hogan|Ric Flair|Roddy Piper','Bruce Campbell plays the ring announcer who comes up with the name “the Amazing Spider-Man”.']]},
+{n:'Behind the camera', k:'s', q:[
+['The director of the first two Iron Man films also plays this friend of Tony’s.','Happy Hogan','happy|hogan','Phil Coulson|James Rhodes|Obadiah Stane','He is Jon Favreau. He pushed hard to cast Robert Downey Jr. when the studio was unsure.'],
+['These brothers directed two Captain America films and two Avengers films in a row.','The Russo brothers','russos|russo|the russos|joe and anthony russo|anthony and joe russo|russo brothers','The Coen brothers|The Duffer brothers|The Safdie brothers','Anthony and Joe Russo came from TV comedy, including Community and Arrested Development.'],
+['Chloé Zhao won the Oscar for Nomadland, then released this Marvel film the same year.','Eternals','the eternals','The Marvels|Black Widow|Shang-Chi and the Legend of the Ten Rings','She shot much of it on location, including in the Canary Islands.'],
+['This Shakespeare specialist directed the first Thor.','Kenneth Branagh','branagh|sir kenneth branagh','Taika Waititi|Alan Taylor|Joe Johnston','He is also the voice of the Asgardian distress call at the start of Infinity War.'],
+['This Shaun of the Dead director worked on Ant-Man for years, then left in 2014.','Edgar Wright','wright','Matthew Vaughn|Simon Pegg|Joe Cornish','Peyton Reed took over. Wright and Joe Cornish kept story and screenplay credits.']]},
+{n:'Marvel cartoons', k:'s', q:[
+['This 2024 series picked up where the 1990s X-Men cartoon left off.','X-Men ’97','xmen 97|x men 97|97','X-Men: Evolution|Wolverine and the X-Men|X-Men: Reborn','Several of the original voices came back, and the famous theme tune did too.'],
+['The theme song “Does whatever a spider can” comes from a cartoon that began in this decade.','The 1960s','1960s|60s|sixties|1967|the sixties','The 1950s|The 1970s|The 1980s','It premiered in 1967. Paul Francis Webster, who co-wrote the lyrics, already had three Oscars.'],
+['This robot took the Human Torch’s place in the 1978 Fantastic Four cartoon.','H.E.R.B.I.E.','herbie','R.O.N.N.I.E.|M.O.D.O.K.|Awesome Android','The story that networks feared children would set themselves on fire is a myth: the Torch was tied up in another TV deal.'],
+['Firestar was invented for this 1981 cartoon, where she shared a house with Peter Parker and Iceman.','Spider-Man and His Amazing Friends','amazing friends|spiderman and his amazing friends','The New Fantastic Four|Spider-Man Unlimited|Marvel Action Hour','The makers wanted the Human Torch, but the rights weren’t available. Firestar joined the comics in 1985.'],
+['X-23 wasn’t born in a comic book. She first appeared in this animated series in 2003.','X-Men: Evolution','xmen evolution|x men evolution|evolution','Wolverine and the X-Men|X-Men: The Animated Series|Pryde of the X-Men','Craig Kyle and Christopher Yost created her. She reached the comics soon after, in NYX #3.']]},
+{n:'Stan Lee cameos', k:'s', q:[
+['In Civil War, delivery driver Stan has a package for Tony with this wrong last name.','Stank','tony stank','Stork|Shark|Spark','Rhodes is delighted: “Table for one, Mr. Stank, please, by the bathroom.”'],
+['In Thor: Ragnarok, Stan does this terrible thing to Thor on Sakaar.','Cuts his hair','haircut|hair cut|cuts hair|shaves his head|gives him a haircut|cut his hair|cuts thors hair','Sells his hammer|Steals his cape|Paints his face','Thor threatens him with the wrath of the mighty Thor, sees the whirling blades, and starts to beg.'],
+['Tony mistakes Stan for this magazine publisher at a party in the first Iron Man.','Hugh Hefner','hefner|hef','Larry Flynt|Malcolm Forbes|William Randolph Hearst','Stan is in a robe with a woman on each arm. In Iron Man 2 he is mistaken for Larry King.'],
+['On the bus in Captain Marvel, Stan is reading the script for this Kevin Smith movie.','Mallrats','mall rats','Clerks|Dogma|Chasing Amy','Captain Marvel is set in 1995, the year it came out. Stan really did appear in Mallrats, as himself.'],
+['In Fantastic Four (2005), Stan plays this mail carrier from the comics.','Willie Lumpkin','lumpkin|willy lumpkin','Irving Forbush|Speedy Freeman|Alfie O’Meggan','It is a rare case of Stan playing a character he co-created. Lumpkin can wiggle his ears.']]},
+{n:'The Multiverse Saga', k:'s', q:[
+['Sam Wilson carries the shield in this 2025 film.','Captain America: Brave New World','brave new world|captain america 4','The Falcon and the Winter Soldier|Captain America: New World Order|Thunderbolts*','Its working title was New World Order. It picks up a loose end from Eternals: the giant Celestial in the ocean.'],
+['Shang-Chi’s father, Wenwu, stays young for a thousand years by using these.','The Ten Rings','ten rings|10 rings','The Quantum Bands|The Infinity Stones|The Nega-Bands','In the comics the Mandarin wears them on his fingers. The film made them iron rings worn on the forearms.'],
+['The asterisk in the title of Thunderbolts* turned out to stand for this name.','The New Avengers','new avengers','The Dark Avengers|The Young Avengers|The West Coast Avengers','Marvel changed the posters the weekend it opened, pasting the new name over the old one.'],
+['She plays Shalla-Bal, the Silver Surfer, in The Fantastic Four: First Steps.','Julia Garner','garner','Vanessa Kirby|Anya Taylor-Joy|Emma Corrin','In the comics Shalla-Bal is the love that Norrin Radd left behind on Zenn-La.'],
+['The Fantastic Four: First Steps takes place on the Earth with this number.','Earth-828','828|earth 828','Earth-838|Earth-616|Earth-1610','It is a tribute to Jack Kirby, who was born on August 28.']]},
+
+{n:'First appearances', k:'c', q:[
+['Spider-Man first appeared in issue 15 of this title.','Amazing Fantasy','','Tales to Astonish|Strange Tales|Journey into Mystery','It was the final issue, in 1962, so there was little to lose by trying a teenage hero with money troubles.'],
+['Wolverine arrived in 1974 as an opponent for this hero.','The Hulk','hulk|incredible hulk|bruce banner','Captain America|Spider-Man|Iron Man','He appears on the last page of The Incredible Hulk #180 and gets his first full fight in #181.'],
+['The Punisher made his debut in 1974, hired to kill this hero.','Spider-Man','spiderman|peter parker','Daredevil|Captain America|Luke Cage','It was The Amazing Spider-Man #129. The Jackal tricked Frank Castle into thinking Spidey was a murderer.'],
+['Iron Man made his debut in issue 39 of this anthology.','Tales of Suspense','','Tales to Astonish|Strange Tales|Journey into Mystery','His 1963 armor was bulky and gray. It turned gold in the very next issue.'],
+['Thanos and Drax both first appeared in issue 55 of this hero’s comic, in 1973.','Iron Man','ironman|tony stark','Captain Marvel|Thor|The Silver Surfer','Jim Starlin plotted and drew it as a fill-in, using characters he had thought up in a college psychology class.']]},
+{n:'Secret identities', k:'c', q:[
+['Blind lawyer Matt Murdock','Daredevil','the man without fear','The Punisher|Iron Fist|Moon Knight','He was blinded by a radioactive substance while saving a man from a truck, in 1964’s Daredevil #1.'],
+['Air Force pilot Carol Danvers, since 2012','Captain Marvel','','Spectrum|Spider-Woman|Quasar','She was Ms. Marvel from 1977 and later Binary and Warbird. Writer Kelly Sue DeConnick gave her the promotion.'],
+['Marc Spector, who is also Steven Grant and Jake Lockley','Moon Knight','','Shroud|Night Thrasher|Darkhawk','He first appeared in Werewolf by Night #32, in 1975, as a mercenary hired to catch the werewolf.'],
+['Robert Reynolds, who has “the power of a million exploding suns”','Sentry','the sentry','Hyperion|Blue Marvel|Nova','Marvel launched him in 2000 with a hoax: he was sold as a forgotten Stan Lee creation from the 1960s.'],
+['Brian Braddock, twin brother of Psylocke','Captain Britain','','Union Jack|Black Knight|Excalibur','He was created for Marvel’s British line in 1976. His sister Betsy later took over the name.']]},
+{n:'Crossover events', k:'c', q:[
+['The Superhuman Registration Act split the heroes in this 2006 event.','Civil War','','Secret Invasion|Dark Reign|Fear Itself','Mark Millar and Steve McNiven made it. Spider-Man unmasked on live television in issue #2.'],
+['Thanos wiped out half of all life with a snap in this 1991 series.','The Infinity Gauntlet','infinity gauntlet','Infinity War|The Thanos Quest|Annihilation','He did it to impress Mistress Death, not to save resources as in the films.'],
+['She said “No more mutants” at the end of House of M.','The Scarlet Witch','scarlet witch|wanda|wanda maximoff','Emma Frost|Jean Grey|Mystique','Nearly every mutant on Earth lost their powers at once. Marvel called it M-Day.'],
+['This all-powerful being snatched heroes and villains to Battleworld in 1984’s Secret Wars.','The Beyonder','beyonder','The Grandmaster|The Living Tribunal|The High Evolutionary','The series was tied to a Mattel toy line, and the toy makers’ research showed that children liked the words “secret” and “wars”.'],
+['Jonathan Hickman gave this name to the collision of two Earths from different universes.','An incursion','incursion|incursions','A convergence|A nexus|A fracture','They drove his New Avengers run and led to 2015’s Secret Wars. The film Multiverse of Madness uses the term too.']]},
+{n:'The Bullpen', k:'c', q:[
+['He was born Stanley Lieber and signed off his columns with “Excelsior!”','Stan Lee','lee','Jack Kirby|Steve Ditko|Roy Thomas','He joined the company as a teenage assistant and was its editor before he turned 20.'],
+['Fans called this co-creator of the Fantastic Four, the X-Men and Black Panther “the King.”','Jack Kirby','kirby|jacob kurtzberg','Steve Ditko|John Romita|John Buscema','He was born Jacob Kurtzberg. The clusters of black dots he used for energy are known as Kirby Krackle.'],
+['He drew the first 38 issues of The Amazing Spider-Man, then walked away.','Steve Ditko','ditko','John Romita|Gil Kane|Don Heck','He also created the look of Doctor Strange. He avoided interviews for the rest of his life.'],
+['This writer and artist created Elektra and brought ninjas to Daredevil.','Frank Miller','miller','Klaus Janson|David Mazzucchelli|Bill Sienkiewicz','Elektra first appeared in issue #168, the first issue he wrote as well as drew. He later made The Dark Knight Returns.'],
+['He co-created Wolverine and wrote the comic that introduced Storm, Nightcrawler and Colossus.','Len Wein','wein','Chris Claremont|Roy Thomas|Steve Englehart','The book was Giant-Size X-Men #1, in 1975, with artist Dave Cockrum. Wein also co-created DC’s Swamp Thing.']]},
+{n:'X-Men lore', k:'c', q:[
+['Scott Summers needs ruby quartz to hold back his optic blasts. This is his code name.','Cyclops','','Havok|Gambit|Bishop','His brother Alex is Havok. A head injury in childhood is why Scott can’t turn his power off.'],
+['Ororo Munroe controls the weather under this name.','Storm','','Rogue|Dazzler|Polaris','She has led the X-Men, beaten Cyclops for the job without her powers, and been queen of Wakanda.'],
+['Bolivar Trask built these giant mutant-hunting robots.','The Sentinels','sentinels|sentinel','The Reavers|The Nimrods|The Phalanx','They first appeared in 1965. They turned on Trask in the same story.'],
+['Mutants formed their own nation on this living island in 2019’s House of X.','Krakoa','','Genosha|Utopia|Muir Island','The island first appeared as a monster in Giant-Size X-Men #1. It feeds on mutant energy.'],
+['This geneticist made Madelyne Pryor, a clone of Jean Grey.','Mister Sinister','mr sinister|sinister|nathaniel essex','Arcade|Apocalypse|Cassandra Nova','He wanted a child from the Summers and Grey bloodlines. Madelyne’s son grew up to be Cable.']]},
+{n:'Spider-Man’s world', k:'c', q:[
+['Peter Parker sells his photos to this newspaper.','The Daily Bugle','daily bugle|bugle','The Daily Globe|The Daily Planet|The New York Bulletin','J. Jonah Jameson also paid for the experiment that created the Scorpion, to catch Spider-Man.'],
+['This villain caused the death of Gwen Stacy.','The Green Goblin','green goblin|norman osborn|goblin','Doctor Octopus|The Hobgoblin|The Jackal','It happened in The Amazing Spider-Man #121, in 1973. The “snap” beside her neck suggests the web that caught her killed her.'],
+['In a 1987 story, this villain buries Spider-Man alive and takes over his costume.','Kraven the Hunter','kraven|sergei kravinoff','The Chameleon|Mysterio|Vermin','The story is Kraven’s Last Hunt, by J.M. DeMatteis and Mike Zeck.'],
+['With Doctor Octopus’s mind in Peter’s body, the comic was relaunched in 2013 under this title.','The Superior Spider-Man','superior spider-man|superior spiderman|superior','Spider-Man Unlimited|The Sensational Spider-Man|Web of Spider-Man','Doc Ock finished Peter’s doctorate while he was in charge of his body.'],
+['Peter’s clone took his uncle’s first name and Aunt May’s maiden name to become this man.','Ben Reilly','reilly|scarlet spider|ben riley','Kaine Parker|Ben Urich|Richard Fitzpatrick','He was the Scarlet Spider in the Clone Saga of the 1990s, and for a while everyone thought he was the real Peter.']]},
+{n:'Cosmic Marvel', k:'c', q:[
+['This giant in a purple helmet survives by eating planets.','Galactus','','Ego|Eternity|Terminus','He was once Galan of the planet Taa, the only survivor of the universe before this one.'],
+['These green shape-shifters are the old enemies of the Kree.','The Skrulls','skrulls|skrull','The Badoon|The Shi’ar|The Chitauri','On their first visit, in 1962, Reed Richards hypnotized three of them into believing they were cows.'],
+['This is the name of the Watcher who observes Earth from the Moon.','Uatu','uatu the watcher','Ikor|Aron|Ecce','He swore never to interfere and has broken that oath many times, most famously to warn the Fantastic Four about Galactus.'],
+['Norrin Radd became the Silver Surfer to save this home world.','Zenn-La','zenn la|zennla|zen la','Xandar|Hala|Titan','Jack Kirby drew the Surfer into the Galactus story without telling Stan Lee first.'],
+['This golden cosmic judge, with three faces, can pass sentence on whole universes.','The Living Tribunal','living tribunal','The Stranger|The In-Betweener|Master Order','The faces stand for equity, vengeance and necessity. It debuted in a Doctor Strange story in 1967.']]},
+{n:'Fantastic Four', k:'c', q:[
+['The Thing has this real name.','Ben Grimm','benjamin grimm|grimm|benjamin j grimm','Reed Richards|Johnny Storm|Wyatt Wingfoot','He grew up on Yancy Street. Jack Kirby based him partly on himself.'],
+['Victor von Doom rules this small European country.','Latveria','','Symkaria|Sokovia|Transia','Its capital is Doomstadt. As its head of state, Doom can use diplomatic immunity on his crimes.'],
+['The team’s first famous headquarters was at the top of this Manhattan skyscraper.','The Baxter Building','baxter building|baxter','The Oscorp Building|Avengers Mansion|Four Freedoms Plaza','Four Freedoms Plaza replaced it after it was thrown into space and blown up in the 1980s.'],
+['Reed and Sue’s son can reshape reality. This is his first name.','Franklin','franklin richards','Nathaniel|Valeria|Jonathan','He is named for Sue’s father. He made a pocket universe for the heroes in the 1996 Heroes Reborn event.'],
+['This insect-like tyrant of the Negative Zone first appeared in the story of Franklin’s birth.','Annihilus','anihilus|annihilis','Blastaar|Terminus|Psycho-Man','It was 1968’s Fantastic Four Annual #6. The team needed his Cosmic Control Rod to save Sue and the baby.']]},
+{n:'The mystic arts', k:'c', q:[
+['Stephen Strange had this job before a car crash wrecked his hands.','Surgeon','neurosurgeon|doctor|brain surgeon|a surgeon|neuro surgeon','Lawyer|Concert pianist|Physicist','He debuted in 1963’s Strange Tales #110. His origin wasn’t told until five issues later.'],
+['The Sanctum Sanctorum is at number 177A on this Greenwich Village street.','Bleecker Street','bleecker|bleeker street|bleeker','Yancy Street|MacDougal Street|Christopher Street','It is a nod to 177 Bleecker, a real apartment that writer Roy Thomas shared in the 1960s.'],
+['This flame-headed tyrant rules the Dark Dimension.','Dormammu','dormamu|dormamou','Shuma-Gorath|Nightmare|Mephisto','His sister Umar and niece Clea come from there too. Clea later married Strange.'],
+['The elder god Chthon wrote this book of evil spells.','The Darkhold','darkhold|book of sins|book of the damned','The Book of the Vishanti|The Necronomicon|The Book of Cagliostro','It is also called the Book of Sins. In Marvel lore its spells created the first vampires.'],
+['Strange often swears “by the hoary hosts of” this entity.','Hoggoth','hogoth|hoggoth the hoary','Cyttorak|Watoomb|Raggadorr','The others all have their own spells: the Crimson Bands of Cyttorak also power the Juggernaut.']]},
+{n:'Street level', k:'c', q:[
+['Daredevil protects this New York neighborhood.','Hell’s Kitchen','hells kitchen','Harlem|The Lower East Side|Queens','It is on the west side of Manhattan. Its modern name on many maps is Clinton.'],
+['He became the Punisher after his family was killed in Central Park.','Frank Castle','castle|frank castiglione','Billy Russo|Ben Urich|David Lieberman','He was born Castiglione. Co-creator Gerry Conway has objected to police and soldiers using the skull logo.'],
+['This assassin who never misses killed Elektra with her own sai.','Bullseye','','Kingpin|Elektra’s father|Typhoid Mary','It happened in Daredevil #181 in 1982. He had also cut her throat with a playing card.'],
+['Luke Cage and Iron Fist opened a business under this name.','Heroes for Hire','heroes for hire inc','Alias Investigations|Damage Control|Nightwing Restorations','Their shared series started in 1978 because neither of their own comics was selling well enough.'],
+['Danny Rand punched a dragon’s molten heart to become Iron Fist in this mystical city.','K’un-Lun','kun lun|kunlun|k un lun|kun-lun','K’un-Zi|Attilan|Ta Lo','The city appears on Earth once every ten years. The dragon is Shou-Lao the Undying.']]},
+{n:'Metals and weapons', k:'c', q:[
+['The Weapon X program bonded this metal to Wolverine’s bones.','Adamantium','','Vibranium|Uru|Titanium','Magneto pulled it all out in 1993’s X-Men #25, which is how readers learned that he had bone claws underneath.'],
+['Ghost Rider makes the guilty feel all the pain they have caused, using this stare.','The Penance Stare','penance stare|penance','The Hellfire Gaze|The Death Glare|The Judgment Eye','It arrived with the second big Ghost Rider, Danny Ketch, in 1990.'],
+['Odin had the axe-hammer Stormbreaker made for this horse-faced alien.','Beta Ray Bill','beta-ray bill|betaray bill','Korg|Throg|Ulik','He proved worthy of Thor’s hammer in 1983’s Thor #337, by Walt Simonson. He looks like a monster so that readers would assume he was one.'],
+['Dane Whitman, the Black Knight, carries this cursed sword.','The Ebony Blade','ebony blade|the ebony sword','The Necrosword|The Soulsword|The Muramasa Blade','Merlin forged it from a meteorite. Each life it takes draws its owner closer to madness.'],
+['Reed Richards made Galactus leave Earth by threatening to use this device.','The Ultimate Nullifier','ultimate nullifier|nullifier','The Cosmic Cube|The Negative Zone Portal|The Quantum Bands','It was in Fantastic Four #50, in 1966. The Watcher sent Johnny Storm to fetch it from Galactus’s own ship.']]},
+{n:'Gamma rays', k:'c', q:[
+['Bruce Banner’s cousin Jennifer Walters became this hero after a blood transfusion.','She-Hulk','she hulk|shehulk','Red She-Hulk|Titania|Thundra','She works as a lawyer. She talked to her readers and her writer in 1989, years before Deadpool did.'],
+['The Hulk was this color in his first issue, in 1962.','Gray','grey','Red|Blue|Purple','The printers couldn’t keep the gray consistent, so he was green from issue #2.'],
+['Fans spent two years guessing who the Red Hulk was. He was this general.','Thaddeus “Thunderbolt” Ross','thunderbolt ross|general ross|thaddeus ross|ross','Glenn Talbot|John Ryker|Nick Fury','He debuted in 2008, by Jeph Loeb and Ed McGuinness. Ross had hunted the Hulk since the very first issue.'],
+['Gamma rays gave janitor Samuel Sterns a huge brain and this name.','The Leader','leader','The Abomination|M.O.D.O.K.|The Wrecker','He first appeared in 1964. Tim Blake Nelson had to wait from 2008 to 2025 to play him fully on screen.'],
+['The gray Hulk worked in Las Vegas as an enforcer with this name.','Joe Fixit','mr fixit|fixit|mister fixit','Bruce Bixby|Maestro|Mick Shatter','Peter David wrote the story in the late 1980s. This Hulk wore pinstriped suits and came out at night.']]},
+{n:'Avengers history', k:'c', q:[
+['This man was the Avengers’ loyal butler.','Edwin Jarvis','jarvis','Wong|Alfred|Happy Hogan','The films turned him into Tony’s A.I. James D’Arcy played a human Jarvis in Agent Carter and in Endgame.'],
+['The team found this hero frozen in the ocean in issue #4.','Captain America','steve rogers|cap','Namor|Bucky Barnes|The Vision','Namor had thrown the block of ice into the sea, angry that people were worshipping the man inside it.'],
+['This founding member thought of the name “the Avengers.”','The Wasp','wasp|janet van dyne','Iron Man|Ant-Man|Thor','She said it should be “something colorful and dramatic”. Captain America wasn’t a founder.'],
+['In the comics it was this scientist, not Tony Stark, who built Ultron.','Hank Pym','pym|henry pym|ant-man|ant man|yellowjacket|giant man','Reed Richards|Bruce Banner|Bill Foster','He used his own brain patterns for the robot’s mind, in 1968. Roy Thomas and John Buscema created Ultron.'],
+['In 1965 the team shrank to Captain America, Hawkeye, the Scarlet Witch and this man.','Quicksilver','pietro maximoff|pietro','Wonder Man|Hercules|The Swordsman','Fans call this line-up “Cap’s Kooky Quartet”. All three of the new members had been villains.']]},
+{n:'Not dead for long', k:'c', q:[
+['This hero was shot on the courthouse steps right after Civil War.','Captain America','steve rogers|cap','Iron Man|Goliath|Hawkeye','It was in Captain America #25, in 2007. Newspapers around the world reported the death.'],
+['He was believed dead from 1945 until he came back as the Winter Soldier.','Bucky Barnes','bucky|james barnes|james buchanan barnes','Baron Zemo|Jack Monroe|Isaiah Bradley','Ed Brubaker and Steve Epting brought him back in 2005. Until then, fans said nobody in comics stays dead except Bucky.'],
+['She sacrificed herself on the Moon in 1980, at the end of the Dark Phoenix Saga.','Jean Grey','phoenix|dark phoenix|jean gray|marvel girl','Emma Frost|Moira MacTaggert|Lilandra','The first version let her live without her powers. Editor Jim Shooter insisted she pay for killing a whole planet.'],
+['He seemed to die in 2011, holding back a Negative Zone army so that the others could escape.','The Human Torch','human torch|johnny storm','The Thing|Mister Fantastic|Namor','The issue, Fantastic Four #587, came sealed in a black bag. He was back in #600.'],
+['A 1982 graphic novel, Marvel’s first, was about this cosmic hero’s death from cancer.','Captain Marvel (Mar-Vell)','captain marvel|mar-vell|marvell|mar vell','Adam Warlock|Quasar|Nova','Jim Starlin wrote and drew The Death of Captain Marvel. Unusually, Mar-Vell has mostly stayed dead.']]},
+{n:'Other Earths', k:'c', q:[
+['The main Marvel comics universe has this number.','Earth-616','616|earth 616','Earth-1610|Earth-199999|Earth-1','The number was coined in Marvel UK’s Captain Britain stories in the early 1980s.'],
+['The Watcher shows how stories might have gone differently in this series, started in 1977.','What If...?','what if','Exiles|Elseworlds|Tales from the Multiverse','Its first issue asked what would happen if Spider-Man joined the Fantastic Four.'],
+['On Earth-65 the radioactive spider bit this person instead of Peter.','Gwen Stacy','spider gwen|gwen|ghost spider','Mary Jane Watson|Aunt May|Harry Osborn','She debuted in 2014 as Spider-Woman. Fans called her Spider-Gwen, and later Marvel named her Ghost-Spider.'],
+['This mutant tyrant conquered North America in a timeline where Xavier died young.','Apocalypse','en sabah nur','Magneto|Mister Sinister|Stryfe','For four months in 1995, Marvel replaced all its X-Men comics with Age of Apocalypse titles.'],
+['Rachel Summers comes from Earth-811, the grim future first seen in this 1981 X-Men story.','Days of Future Past','','God Loves, Man Kills|Age of Apocalypse|Here Comes Tomorrow','Chris Claremont and John Byrne told it in only two issues, #141 and #142. The future it warned about was 2013.']]},
+{n:'Name that team', k:'c', q:[
+['Canada’s government super team, with Guardian, Northstar and Puck','Alpha Flight','','Department H|Omega Flight|The Great Lakes Avengers','John Byrne created them as characters who could survive a fight with the X-Men.'],
+['The hidden race of Black Bolt, Medusa and Karnak, changed by the Terrigen Mist','The Inhumans','inhumans','The Eternals|The Deviants|The Morlocks','Black Bolt never talks, because even a whisper from him can level a city.'],
+['The “non-team” of Doctor Strange, the Hulk and Namor, later joined by the Silver Surfer','The Defenders','defenders','The Champions|The Invaders|The Illuminati','They had no charter and no official members, and for years they just happened to run into each other.'],
+['The new heroes of 1997 who were really the Masters of Evil in disguise','The Thunderbolts','thunderbolts','The Dark Avengers|The Sinister Six|The Exiles','The twist on the last page of issue #1, by Kurt Busiek and Mark Bagley, was kept secret from fans.'],
+['Marvel’s version of the Justice League, led by Hyperion','Squadron Supreme','the squadron supreme','The Imperial Guard|The Ultimates|The Young Allies','In Mark Gruenwald’s 1985 series they take over their world to fix it, a year before Watchmen.']]},
+{n:'Symbiotes', k:'c', q:[
+['Reporter Eddie Brock became this villain after the black costume left Spider-Man.','Venom','','Toxin|Anti-Venom|Riot','His weaknesses are sound and fire. His full debut was in 1988, with art by Todd McFarlane.'],
+['Serial killer Cletus Kasady bonded with Venom’s offspring to become this red villain.','Carnage','','Toxin|Scream|Lasher','Writer David Michelinie and artist Mark Bagley introduced him in 1992. The symbiote lives in his blood.'],
+['Spider-Man found his black costume during this 1984 series.','Secret Wars','marvel super heroes secret wars','Contest of Champions|Kraven’s Last Hunt|Maximum Carnage','Marvel bought the idea of a black costume from a fan, Randy Schueller, for $220.'],
+['This dark god created the symbiotes.','Knull','null','Chthon|Gorr|Dormammu','Donny Cates and Ryan Stegman introduced him in 2018. He attacked Earth in King in Black.'],
+['The symbiotes’ artificial planet has this name.','Klyntar','clintar|klintar','Zenn-La|Hala|Chandilar','It was said to be the symbiotes’ own name for themselves. Later comics revealed that it means “cage”: the planet was Knull’s prison.']]},
+{n:'Marvel, the company', k:'c', q:[
+['This company bought Marvel in 2009 for about four billion dollars.','Disney','walt disney|the walt disney company','Sony|Warner Bros.|Universal','The deal was announced just over a year after Iron Man came out.'],
+['Captain America punches this man on the cover of his first issue.','Adolf Hitler','hitler','The Red Skull|Benito Mussolini|Baron Zemo','It went on sale about a year before the United States entered the war. Joe Simon and Jack Kirby got threats over it.'],
+['This president of Marvel Studios started as an associate producer on X-Men in 2000.','Kevin Feige','feige|kevin feigi|fiege|kevin fiege','Avi Arad|Ike Perlmutter|Joe Quesada','Producer Lauren Shuler Donner hired him because he knew so much about the comics.'],
+['Marvel began in 1939 under this name.','Timely','timely comics|timely publications','Atlas|Fawcett|Malibu','It was called Atlas in the 1950s. The Marvel name went on the covers for good in the early 1960s.'],
+['This publisher founded the company and owned it until 1968.','Martin Goodman','goodman','Joe Simon|Stan Lee|Jim Shooter','His wife Jean was Stan Lee’s cousin, which helped Stan get in the door as a teenager.']]}
+];
+
+// Final round clues: [category, clue, answer, other accepted, wrong choices, story]
+const FINALS = [
+['The Comics Code','In 1971 Marvel published three Spider-Man issues without the Comics Code seal, because they dealt with this subject.','Drug abuse','drugs|drug use|drug addiction|addiction|narcotics','Suicide|The Vietnam War|Racism','The U.S. health department had asked Stan Lee for the story. The Code was loosened soon after issues #96 to #98 came out.'],
+['The Golden Age','Along with the original Human Torch, this character who still appears today starred in 1939’s Marvel Comics #1.','Namor the Sub-Mariner','namor|sub-mariner|submariner|the sub-mariner|sub mariner','Captain America|The Destroyer|The Whizzer','Bill Everett created him. His fights with the Torch from 1940 were among the first crossovers in comics.'],
+['Oscar history','This was the first superhero movie to be nominated for best picture.','Black Panther','','The Dark Knight|Logan|Joker','It was nominated at the 2019 ceremony and won three awards: score, costume design and production design.'],
+['The toy box','In the late 1990s Marvel came out of bankruptcy by merging with this toy company.','Toy Biz','toybiz','Hasbro|Mattel|Kenner','Ike Perlmutter and Avi Arad of Toy Biz beat financiers Ron Perelman and Carl Icahn for control.'],
+['Like father, like daughter','After Tony Stark’s funeral, his daughter Morgan asks Happy for this food, the first thing Tony wanted when he got home from captivity.','Cheeseburgers','cheeseburger|a cheeseburger|burger|burgers|hamburger','Donuts|Shawarma|Pizza','Robert Downey Jr. has credited a bad Burger King burger with making him rethink his life in 2003.'],
+['Surprise relatives','The comic behind this 1997 sci-fi comedy came from a small publisher that Marvel had since ended up owning.','Men in Black','the men in black|mib','Mars Attacks!|The Mask|Galaxy Quest','Aircel published Lowell Cunningham’s comic in 1990. Aircel was part of Malibu, and Marvel bought Malibu in 1994.'],
+['September 1963','The Avengers #1 has the same cover date as the first issue of this other team’s comic.','The X-Men','x-men|xmen|x men','The Fantastic Four|The Defenders|The Inhumans','Stan Lee and Jack Kirby made both, and both went on sale on July 2, 1963.'],
+['More than meets the eye','Marvel’s staff wrote the backstories for this 1984 toy line, and writer Denny O’Neil is credited with naming its leader.','Transformers','the transformers|transformer','G.I. Joe|Masters of the Universe|ThunderCats','O’Neil came up with “Optimus Prime”. Bob Budiansky named most of the others, including Megatron.'],
+['Saved by the movies','Former editor Jim Shooter said that Marvel’s 1977 adaptation of this film saved the company.','Star Wars','a new hope|star wars a new hope','Close Encounters of the Third Kind|Superman|Logan’s Run','Roy Thomas pushed for it. Issue #1 was on sale weeks before the film opened.'],
+['Doctor Strange does the math','In Infinity War, Doctor Strange looks at this many possible futures.','14,000,605','14000605|fourteen million six hundred and five|14 million 605','14,000,650|14,605,000|1,400,605','The heroes win in only one of them.'],
+['Trademark trouble','Because Marvel has the trademark on “Captain Marvel,” DC uses this title for comics about its own hero of that name.','Shazam!','shazam','Black Adam|Miracleman|Thunderworld','Fawcett’s hero came first, in 1940, but he was out of print when Marvel launched its own Captain Marvel in 1967.'],
+['A line-up change','A 1990 issue of Fantastic Four replaced the team with Spider-Man, Wolverine, Ghost Rider and this fourth hero.','The Hulk','hulk|joe fixit|gray hulk|grey hulk|bruce banner','The Punisher|Daredevil|Captain America','Walt Simonson and Art Adams made the story in issues #347 to #349. Blurbs on the covers poked fun at how many copies the guest stars would sell.']
+];
+</script>
+<script>
+{
+// ---------- constants ----------
+const STONES=[['Space Stone','#1267c4','#fff'],['Mind Stone','#ffd60a','#170d0e'],['Reality Stone','#b3121b','#fff'],['Power Stone','#7a2bbd','#fff'],['Time Stone','#0f7d3f','#fff'],['Soul Stone','#ff8a1f','#170d0e']];
+const VALUES=[200,400,600,800,1000], KEY='marvel-showdown-v1', SEEN='marvel-showdown-seen';
+const YAY=['Thwip!','Ka-pow!','Excelsior!','Krakoom!'], NAY=['Oof!','Krunch!','Thud!'];
+const $=s=>document.querySelector(s), root=$('#root'), dlg=$('#dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const cash=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-US');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0], em=i=>`<svg class="em" aria-hidden="true"><use href="#e${i%6}"/></svg>`;
+const gem=i=>`<svg style="color:${STONES[i][1]}" role="img" aria-label="${STONES[i][0]}"><use href="#gem"/></svg>`;
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+// ---------- state ----------
+const blank=()=>({v:1,view:'setup',cfg:{mode:'choice',len:'full',pool:'mix',timer:30,neg:true,sound:true},names:['Player 1'],players:[],rounds:[],round:0,ctl:0,cur:null,fin:null,missed:[],note:''});
+let S=blank(), past=[], dealt=false;
+const save=()=>store(KEY,S), R=()=>S.rounds[S.round], solo=()=>S.players.length===1, P=i=>S.players[i];
+const act=fn=>{past.push(JSON.stringify(S));if(past.length>60)past.shift();fn();save();render()};
+const undo=()=>{if(!past.length)return;S=JSON.parse(past.pop());save();render()};
+const value=r=>VALUES[r]*(S.round+1), top=()=>1000*(S.round+1);
+const say=t=>{$('#live').textContent=t};
+
+// ---------- sound ----------
+let ac;
+const beep=(...notes)=>{if(!S.cfg.sound)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;
+  for(const [f,d,w='square'] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch{}};
+const fx={right:()=>beep([523,.1],[659,.1],[784,.22]),wrong:()=>beep([196,.18,'sawtooth'],[147,.32,'sawtooth']),buzz:()=>beep([880,.1]),dd:()=>beep([392,.09],[523,.09],[659,.09],[784,.09],[1047,.3]),time:()=>beep([330,.14],[262,.3]),gem:()=>beep([784,.08,'sine'],[988,.08,'sine'],[1319,.3,'sine'])};
+
+// ---------- judging typed answers ----------
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`.“”"!?…]/g,'').replace(/(\d),(?=\d)/g,'$1').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+const bare=s=>s.replace(/^(the|an|a|its|it is) /,'').trim();
+const asked=s=>s.replace(/^(who|what|where|when)( ?s| is| are| was| were) /,'');
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=n}return p[b.length]};
+const matches=(guess,q)=>{const g=bare(asked(plain(guess)));if(!g)return false;const list=t=>t.split('|').filter(Boolean).map(x=>bare(plain(x)));
+  const good=[...list(q[1]),...list(q[2])],tight=x=>x.replace(/ /g,'');
+  if(good.some(a=>tight(a)===tight(g)))return true;
+  if(list(q[3]).some(w=>tight(w)===tight(g)))return false;
+  return good.some(a=>!/\d/.test(a+g)&&(a.length>3&&(' '+g+' ').includes(' '+a+' ')&&g.length<=a.length+14||a.length>4&&dist(g,a)<=(a.length>9?2:1)))};
+
+// ---------- dealing ----------
+const kinds=()=>S.cfg.pool==='mix'?['s','c']:[S.cfg.pool];
+const fresh=used=>{const seen=load(SEEN)||{};return k=>shuffle(CATS.map((c,i)=>i).filter(i=>CATS[i].k===k&&!used.includes(i))).sort((a,b)=>(seen[CATS[a].n]||0)-(seen[CATS[b].n]||0))};
+const makeRound=(n,used)=>{const f=fresh(used),ks=kinds(),cats=shuffle(ks.flatMap(k=>f(k).slice(0,6/ks.length))),dd=[];
+  for(const c of shuffle([0,1,2,3,4,5]).slice(0,n+1))dd.push([c,pick([1,2,2,3,3,3,4,4])]);
+  return{cats,done:cats.map(()=>[0,0,0,0,0]),dd,earn:cats.map(()=>S.players.map(()=>0)),gem:cats.map(()=>null)}};
+const begin=()=>{S.players=S.names.map((n,i)=>({name:n.trim()||'Player '+(i+1),em:i,score:0,right:0,wrong:0,best:0}));
+  S.rounds=[];S.round=0;S.cur=S.fin=null;S.missed=[];S.ctl=Math.random()*S.players.length|0;
+  const used=[];for(let i=0;i<(S.cfg.len==='full'?2:1);i++){const r=makeRound(i,used);S.rounds.push(r);used.push(...r.cats)}
+  const fs=load(SEEN)||{},order=shuffle(FINALS.map((_,i)=>i)).sort((a,b)=>(fs['F'+a]||0)-(fs['F'+b]||0));
+  S.fin={q:order[0],phase:'wager',i:0,w:[],a:[],ok:[]};S.note='';S.view='board';dealt=true};
+const mark=k=>{const s=load(SEEN)||{};s[k]=(s[k]||0)+1;store(SEEN,s)};
+const choices=q=>shuffle([q[1],...q[3].split('|')]);
+
+// ---------- playing a clue ----------
+const clueOf=c=>CATS[R().cats[c.c]].q[c.r];
+const open=(c,r)=>{const dd=R().dd.some(d=>d[0]===c&&d[1]===r);
+  if(!R().done.flat().some(Boolean))R().cats.forEach(i=>mark(CATS[i].n));
+  S.note='';S.cur={c,r,dd,stake:value(r),phase:dd?'wager':solo()?'answer':'open',who:dd||solo()?S.ctl:null,out:[],tries:[],by:null,peek:false,opts:choices(CATS[R().cats[c]].q[r])};dd?fx.dd():fx.buzz()};
+const buzz=i=>{const c=S.cur;if(c?.phase!=='open'||c.out.includes(i)||!P(i))return;fx.buzz();act(()=>{c.who=i;c.phase='answer';c.peek=false})};
+const judge=(ok,text)=>{const c=S.cur,p=P(c.who),d=ok?c.stake:S.cfg.neg||c.dd?-c.stake:0;
+  p.score+=d;ok?p.right++:p.wrong++;c.tries.push({p:c.who,text,ok,d});ok?fx.right():fx.wrong();c.word=pick(ok?YAY:NAY);
+  if(ok){c.by=c.who;c.phase='shown';p.best=Math.max(p.best,d);R().earn[c.c][c.who]+=d}
+  else{c.out.push(c.who);const spent=S.cfg.mode==='choice'&&c.tries.length>=3;if(c.dd||c.out.length>=S.players.length||spent)c.phase='shown';else{c.phase='open';c.who=null}}};
+const reveal=()=>{S.cur.phase='shown';S.cur.who=null;S.cur.word=S.cur.tries.length?S.cur.word:'Snap!'};
+const give=k=>{const c=S.cur,t=c.tries[k],p=P(t.p);p.score+=c.stake-t.d;p.right++;p.wrong--;p.best=Math.max(p.best,c.stake);t.ok=true;t.d=c.stake;c.by=t.p;c.word=pick(YAY);R().earn[c.c][t.p]+=c.stake;fx.right()};
+const close=()=>{const c=S.cur,r=R();r.done[c.c][c.r]=1;if(c.by!==null)S.ctl=c.by;else S.missed.push([r.cats[c.c],c.r]);S.cur=null;S.note='';
+  if(r.done[c.c].every(Boolean)){const e=r.earn[c.c],m=Math.max(...e);if(m>0){const w=e.indexOf(m);r.gem[c.c]=w;S.note=`${P(w).name} earned the most in ${CATS[r.cats[c.c]].n} and takes the ${STONES[c.c][0]}. `;fx.gem()}}
+  if(r.done.flat().every(Boolean))endRound()};
+const endRound=()=>{S.cur=null;S.view=S.round+1<S.rounds.length?'between':'final'};
+const gems=i=>S.rounds.flatMap(r=>r.gem.map((g,k)=>g===i?k:-1).filter(k=>k>=0));
+const cap=i=>Math.max(P(i).score,S.view==='final'?1000:top());
+
+// ---------- final ----------
+const F=()=>FINALS[S.fin.q], finStep=()=>{const f=S.fin;f.i++;if(f.i>=S.players.length){f.i=0;return true}return false};
+const finWager=n=>{const f=S.fin;f.w[f.i]=n;if(finStep()){f.phase='clue';f.opts=choices(F().slice(1));mark('F'+f.q);fx.dd()}else fx.buzz()};
+const finAnswer=t=>{const f=S.fin;f.a[f.i]=t;f.ok[f.i]=S.cfg.mode==='choice'?t===F()[2]:matches(t,F().slice(1));if(finStep()){f.phase='judge';fx.time()}else fx.buzz()};
+const settle=()=>{S.players.forEach((p,i)=>{const f=S.fin,ok=!!f.ok[i];p.score+=ok?f.w[i]:-f.w[i];ok?(p.right++,p.best=Math.max(p.best,f.w[i])):p.wrong++});S.view='end';fx.right()};
+
+// ---------- timer ----------
+const T={key:null,id:0,end:0,len:1};
+const timerKey=()=>{if(!S.cfg.timer)return null;const c=S.cur,f=S.fin;
+  if(S.view==='board'&&c&&(c.phase==='open'||c.phase==='answer'))return[S.round,c.c,c.r,c.phase,c.who,c.tries.length].join();
+  if(S.view==='final'&&f.phase==='clue')return'f'+f.i;return null};
+const runTimer=()=>{const k=timerKey();if(k!==T.key){T.key=k;clearInterval(T.id);if(k!==null){T.len=(S.view==='final'?Math.max(60,S.cfg.timer):S.cfg.timer)*1000;T.end=Date.now()+T.len;T.id=setInterval(tick,100)}}if(k!==null)tick()};
+const tick=()=>{const l=T.end-Date.now(),b=$('#bar');if(b)b.style.width=Math.max(0,l/T.len*100)+'%';if(l<=0){clearInterval(T.id);if(b)up()}};
+const up=()=>{fx.time();const typed=$('#guess')?.value.trim()||'',m=S.cfg.mode,c=S.cur;
+  if(m==='loud'&&(S.view==='final'||c.phase==='answer')){say('Time is up');const t=$('#late');if(t)t.hidden=false;return}
+  if(S.view==='final')return act(()=>finAnswer(m==='type'?typed:''));
+  if(c.phase==='open')return act(reveal);
+  if(typed)return act(()=>judge(matches(typed,clueOf(c)),typed));
+  if(solo()&&!c.dd)return act(reveal);
+  act(()=>judge(false,'No answer'))};
+
+// ---------- views ----------
+const seg=(id,label,opts)=>`<fieldset><legend>${label}</legend><div class="seg">${opts.map(([v,t])=>`<label><input type="radio" name="${id}" id="${id}-${v}" data-cfg="${id}" value="${v}" ${String(S.cfg[id])===String(v)?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+const HINT={choice:'Four answers to pick from. Each wrong pick is crossed out for the next player.',type:'Type the answer. Small spelling mistakes are fine, and last names usually count.',loud:'Say the answer out loud. Someone checks it and marks it right or wrong.'};
+
+const poster=()=>{const sky=[[430,150,1.500],[250,235,1.250],[600,215,1.350],[168,385,1.150],[330,400,1.700],[640,368,1.100]];
+  const rays=Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,b=a+.17;return`<path d="M400 640 ${400+1400*Math.cos(a)} ${640+1400*Math.sin(a)} ${400+1400*Math.cos(b)} ${640+1400*Math.sin(b)}z"/>`}).join('');
+  const lit=(x,y,c,r)=>Array.from({length:c*r},(_,i)=>(i*7+x)%5<2?'':`<path d="M${x+(i%c)*20} ${y+(i/c|0)*30}h9v15h-9z"/>`).join('');
+  return`<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A caped hero on a rooftop reaches toward six glowing stones above a city at sunset">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8321f"/><stop offset=".62" stop-color="#ffb21f"/></linearGradient>
+  <pattern id="ht" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="3.200" fill="#c4121a"/></pattern>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#000"/></linearGradient><mask id="m"><rect width="800" height="1000" fill="url(#fade)"/></mask></defs>
+  <rect width="800" height="1000" fill="url(#sky)"/><g fill="#ffd60a" opacity=".5">${rays}</g><rect width="800" height="1000" fill="url(#ht)" mask="url(#m)"/>
+  <circle cx="400" cy="655" r="150" fill="#fff1b8"/>
+  <path fill="#e0562a" d="M0 1000V690h60v-50h70v70h50V600h26v-50h16v50h28v90h60v-40h70v60h60v-90h64v70h50V560h74v110h60v-50h70v90h42v290z"/>
+  <path fill="#9c1f3c" d="M0 1000V780h70v-90h90v70h60v-120l40-34 40 34v140h70v-50h90v80h70V690h20v-60h50v60h20v90h60v-70h120v290z"/>
+  <g fill="#ffb21f">${lit(84,710,3,5)}${lit(236,665,3,6)}${lit(696,730,4,5)}</g>
+  <path fill="#4b0f35" d="M0 1000V870h100v-80h130v90h80v130h490z"/><g fill="#ffd60a">${lit(118,812,5,5)}${lit(14,892,4,3)}</g>
+  ${sky.map(([x,y,s],i)=>`<g transform="translate(${x-15*s*1.900} ${y-19*s*1.900}) scale(${s*1.900})"><circle cx="15" cy="19" r="27" fill="#fff" opacity=".3"/><circle cx="15" cy="19" r="21" fill="${STONES[i][1]}" opacity=".45"/><g color="${STONES[i][1]}"><use href="#gem" width="30" height="38"/></g></g>`).join('')}
+  <path fill="#170d0e" d="M330 1000V842h470v158z"/><path fill="#3a1723" d="M312 816h488v30H312z"/><path fill="#ff8a1f" d="M312 816h488v6H312z"/>
+  <g transform="translate(4 66)">
+   <path fill="#e01822" d="M538 528C515 610 440 640 336 622c40 36 20 76-46 90 92 40 210 34 258-10L616 530z"/><path fill="#8f0c1c" d="M548 545c-14 82-78 128-176 134 60 10 130 6 172-20l44-108z"/>
+   <path fill="#170d0e" d="M536 532c26-16 58-16 82 0l-12 112 14 106h-32l-14-74-18 74h-32l16-106z"/>
+   <circle cx="577" cy="488" r="25" fill="#170d0e"/><path fill="#170d0e" d="M566 500h22v28h-22z"/>
+   <path fill="none" stroke="#170d0e" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" d="M544 542l-34 48 34 40M612 542l44-46 12-72"/><circle cx="669" cy="414" r="17" fill="#170d0e"/>
+   <path fill="none" stroke="#ffb21f" stroke-width="4" stroke-linecap="round" d="M615 552l-10 92 12 102"/>
+  </g></svg>`};
+
+const vSetup=()=>`<main class="start"><div class="poster">${poster()}</div><div class="setup">
+  <h1>Marvel trivia showdown</h1><p>Pick a clue, bet on Daily Doubles, and win a category to take its stone. ${CATS.length*5} clues from the films, the shows and more than 80 years of comics.</p>
+  <fieldset><legend>Players</legend><div class="names">${S.names.map((n,i)=>`<div>${em(i)}<input id="name${i}" data-name="${i}" maxlength="18" autocomplete="off" aria-label="Name of player ${i+1}" value="${esc(n)}">${S.names.length>1?`<button type="button" data-a="drop" data-i="${i}" aria-label="Remove ${esc(n)}">Remove</button>`:''}</div>`).join('')}${S.names.length<6?'<button class="b" data-a="add">Add a player</button>':''}</div></fieldset>
+  <div>${seg('mode','How to answer',[['choice','Four choices'],['type','Type it'],['loud','Say it aloud']])}<p class="hint" id="hint" style="margin-top:8px">${HINT[S.cfg.mode]}</p></div>
+  <div class="grid2">${seg('pool','Clues from',[['mix','Both'],['s','Screen'],['c','Comics']])}${seg('len','Length',[['full','Two boards'],['quick','One board']])}
+  ${seg('timer','Seconds per clue',[['20','20'],['30','30'],['60','60'],['0','Off']])}${seg('neg','Wrong answers',[['true','Lose money'],['false','Cost nothing']])}</div>
+  <div class="row"><button class="b hot big" data-a="start">Deal the board</button>${past.length?'<button class="b" data-a="undo">Back to the last game</button>':''}</div>
+  <p class="hint">Every game ends with a final clue. This is an unofficial fan quiz, not connected with Marvel, Disney or Jeopardy!</p></div></main>`;
+
+const bar=()=>`<header><h1>${S.view==='final'?'Final clue':S.view==='end'?'Final scores':S.view==='between'?'End of round one':S.rounds.length<2?'The board':S.round?'Double round':'Round one'}</h1>
+  <button data-a="undo" ${past.length?'':'disabled'}>Undo</button><button data-a="sound" aria-pressed="${S.cfg.sound}">Sound ${S.cfg.sound?'on':'off'}</button>${S.view==='board'&&!S.cur?'<button data-a="skip">End round</button>':''}${S.view!=='end'?'<button data-a="quit">New game</button>':''}
+  ${S.view==='board'&&!S.cur?`<p class="say">${esc(S.note)}${solo()?(S.note?'':'Pick any clue. The bigger the number, the harder it gets.'):`${esc(P(S.ctl).name)} picks the next clue.`}</p>`:''}</header>`;
+
+const desk=()=>{const c=S.cur,op=c?.phase==='open';return`<div class="desk">${S.players.map((p,i)=>{const out=c?.out.includes(i),on=c?(c.phase==='shown'?c.by===i:c.who===i):S.view==='final'?S.fin.phase!=='judge'&&S.fin.i===i&&!solo():S.ctl===i&&!solo();
+  return`<button class="p ${op&&!out?'go':on?'on':out&&c.phase==='open'?'off':''}" data-a="${op?'buzz':'seat'}" data-i="${i}" ${op&&out?'disabled':''} aria-label="${op?'Buzz in: ':''}${esc(p.name)}, ${cash(p.score)}">${em(p.em)}<b>${esc(p.name)}${op&&!out?`<kbd>${i+1}</kbd>`:''}</b><i>${cash(p.score)}${gems(i).map(gem).join('')}</i></button>`}).join('')}</div>`};
+
+const vBoard=()=>{const r=R(),virgin=!r.done.flat().some(Boolean);return`<main class="board ${dealt?'deal':''}">${r.cats.map((ci,c)=>`<section class="cat" style="--c:${STONES[c][1]};--t:${STONES[c][2]}"><h2>${CATS[ci].n}${virgin?`<button data-a="swap" data-c="${c}" aria-label="Swap the category ${esc(CATS[ci].n)}">Swap</button>`:''}</h2>${VALUES.map((_,k)=>`<button class="tile" style="--i:${c+k*6}" data-a="open" data-c="${c}" data-r="${k}" ${r.done[c][k]?'disabled aria-label="Played"':`aria-label="${esc(CATS[ci].n)}, ${cash(value(k))}"`}>${cash(value(k))}</button>`).join('')}</section>`).join('')}</main>`};
+
+const wagerForm=(i,max,label)=>`<form data-f="wager"><input class="field" id="bet" type="number" inputmode="numeric" min="0" max="${max}" step="1" required placeholder="Up to ${cash(max)}" aria-label="${label}" data-focus><button class="b hot">Lock it in</button></form>
+  <div class="row">${[...new Set([Math.min(500,max),Math.round(max/2),max])].map((n,k,a)=>`<button class="b" data-a="bet" data-n="${n}">${k===a.length-1?'Everything: ':''}${cash(n)}</button>`).join('')}</div>`;
+const optList=(opts,gone,live,ans)=>`<div class="opts">${opts.map(o=>`<button data-a="choose" data-o="${esc(o)}" class="${gone.includes(o)?'x':''}" ${live&&!gone.includes(o)?'':'disabled'}>${esc(o)}</button>`).join('')}</div>`;
+
+const vClue=()=>{const c=S.cur,cat=CATS[R().cats[c.c]],q=cat.q[c.r],m=S.cfg.mode,st=STONES[c.c],w=c.who!==null?P(c.who):null,gone=c.tries.filter(t=>!t.ok).map(t=>t.text);let x='';
+  const lost=c.tries.filter(t=>!t.ok);
+  const wrongs=lost.length?`<p class="bad">${lost.map(t=>`${esc(P(t.p).name)} ${m==='loud'||t.text==='No answer'?'missed it':'said “'+esc(t.text.replace(/[“”]/g,''))+'”'}${t.d?` (${cash(t.d)})`:''}`).join('. ')}.</p>`:'';
+  if(c.phase==='wager')x=`<p class="big">Daily Double!</p><p class="q small">${esc(w.name)}, only you can answer this one. How much will you bet on ${cat.n}?</p>${wagerForm(c.who,cap(c.who),'Your bet')}`;
+  else if(c.phase==='open')x=`<p class="q">${q[0]}</p>${wrongs}${m==='choice'?optList(c.opts,gone,false):''}<div class="row"><p><b>Who knows it?</b> Tap your name below or press your number.</p><button class="b" data-a="reveal">Nobody knows</button></div>`;
+  else if(c.phase==='answer'){const who=solo()?'':`<p><b>${esc(w.name)}, what’s your answer?</b></p>`,pass=solo()&&!c.dd?'<button class="b" data-a="reveal">Pass</button>':'';
+    x=`<p class="q">${q[0]}</p>${wrongs}${who}`+(m==='choice'?optList(c.opts,gone,true)+(pass?`<div class="row">${pass}</div>`:'')
+     :m==='type'?`<form data-f="guess"><input class="field" id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Who or what is…" aria-label="Your answer" data-focus><button class="b hot">Answer</button>${pass.replace('<button','<button type="button"')}</form>`
+     :`<p class="bad" id="late" hidden>Time’s up. Answer now!</p>${c.peek?`<p class="big">${esc(q[1])}</p>`:''}<div class="row">${c.peek?'':`<button class="b ${solo()?'hot':''}" data-a="peek">${solo()?'Show the answer':'Host: peek at the answer'}</button>`}${!solo()||c.peek?'<button class="b hot" data-a="right">Right</button><button class="b" data-a="wrong">Wrong</button>':pass}</div>`)}
+  else{const by=c.by!==null?P(c.by):null;x=`<p class="burst ${by?'':'no'}" aria-hidden="true">${c.word}</p><p class="q small">${q[0]}</p><p class="big">${esc(q[1])}</p>
+     ${by?`<p class="good">${esc(by.name)} got it: ${cash(c.stake)}</p>`:wrongs?'':'<p><b>Nobody got this one.</b></p>'}${wrongs}<p class="fact">${q[4]}</p>
+     <div class="row"><button class="b hot big" data-a="close" data-focus>Back to the board</button>${!by&&m==='type'?c.tries.map((t,k)=>`<button class="b" data-a="give" data-k="${k}">Accept ${solo()?'my':esc(P(t.p).name)+'’s'} answer</button>`).join(''):''}</div>`}
+  return`<main class="clue" style="--c:${st[1]};--t:${st[2]}"><h2>${cat.n}<span>${c.dd&&c.phase!=='wager'?'Bet: ':''}${c.dd&&c.phase==='wager'?'?':cash(c.stake)}</span></h2>${timerKey()!==null?'<div class="time"><div id="bar"></div></div>':'<div></div>'}<div class="in">${x}</div></main>`};
+
+const standings=extra=>`<ul class="stand">${S.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score).map(({p,i})=>`<li>${em(p.em)}<div><b>${esc(p.name)}</b> <span class="gems">${gems(i).map(gem).join('')}</span>${extra?`<small>${p.right} right, ${p.wrong} wrong${p.best?`, best single win ${cash(p.best)}`:''}</small>`:''}</div><strong>${cash(p.score)}</strong></li>`).join('')}</ul>`;
+const vBetween=()=>{const low=S.players.reduce((m,p,i)=>p.score<P(m).score?i:m,0);return`<main class="sheet"><p class="q">${solo()?'Every clue in the next round is worth double, and there are two Daily Doubles.':`Everything is worth double now, and there are two Daily Doubles. ${esc(P(low).name)} is in last place, so ${esc(P(low).name)} picks first.`}</p>${standings(true)}<div><button class="b hot big" data-a="next" data-i="${low}" data-focus>Start the double round</button></div></main>`};
+
+const vFinal=()=>{const f=S.fin,q=F(),m=S.cfg.mode,p=P(f.i);let x;
+  if(f.phase==='wager')x=`${solo()?'':`<p><b>${esc(p.name)}, your turn.</b> Everyone else, look away.</p>`}<p class="big">${q[0]}</p><p class="q small">That’s the category. Bet before you see the clue. You can risk ${p.score>1000?'as much as you have':'up to $1,000, even with less than that'}.</p>${wagerForm(f.i,cap(f.i),'Bet for '+esc(p.name))}`;
+  else if(f.phase==='clue')x=`<p class="q">${q[1]}</p>`+(m==='loud'?`<p class="bad" id="late" hidden>Time’s up. Pencils down!</p><p>${solo()?'Settle on an answer, then check it.':'Everyone writes down an answer. No talking.'}</p><button class="b hot big" data-a="finshow">Show the answer</button>`
+    :`${solo()?'':`<p><b>${esc(p.name)}, your answer.</b> Everyone else, look away.</p>`}`+(m==='choice'?optList(f.opts,[],true):`<form data-f="fin"><input class="field" id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Who or what is…" aria-label="Your final answer" data-focus><button class="b hot">Lock it in</button></form>`));
+  else x=`<p class="q small">${q[1]}</p><p class="big">${esc(q[2])}</p><p class="fact">${q[5]}</p><ul class="stand">${S.players.map((p,i)=>`<li>${em(p.em)}<div><b>${esc(p.name)}</b><small>Bet ${cash(f.w[i])}${m==='loud'?'':f.a[i]?`, answered “${esc(f.a[i].replace(/[“”]/g,''))}”`:', no answer'}</small></div><div class="seg">${[[true,'Right'],[false,'Wrong']].map(([v,t])=>`<label><input type="radio" id="ok${i}${v}" name="ok${i}" data-ok="${i}" value="${v}" ${f.ok[i]===v?'checked':''}><span>${t}</span></label>`).join('')}</div></li>`).join('')}</ul><button class="b hot big" data-a="settle" ${S.players.every((_,i)=>typeof f.ok[i]==='boolean')?'':'disabled'}>Settle the bets</button>`;
+  return`<main class="clue"><h2>${f.phase==='wager'?'Place your bets':q[0]}<span>Final</span></h2>${timerKey()!==null?'<div class="time"><div id="bar"></div></div>':'<div></div>'}<div class="in">${x}</div></main>`};
+
+const RANKS=[[.2,'Civilian','You ran the right way when the aliens landed.'],[.4,'Trainee','You know your heroes. Now read the back issues.'],[.6,'Avenger','You’ve earned a room at the mansion.'],[.8,'Sorcerer Supreme','You’ve clearly looked at a few million possible futures.'],[2,'The Watcher','You’ve seen it all, and you remember it.']];
+const vEnd=()=>{const max=Math.max(...S.players.map(p=>p.score)),win=S.players.filter(p=>p.score===max),p0=P(0);
+  const played=S.rounds.reduce((n,r)=>n+r.done.flat().filter(Boolean).length,0)+1,rank=RANKS.find(r=>p0.right/played<r[0])||RANKS[4];
+  return`<main class="sheet"><div><p class="big">${solo()?rank[1]:win.length>1?'It’s a tie!':esc(win[0].name)+' wins!'}</p><p class="q small" style="margin-top:8px">${solo()?`${rank[2]} You got ${p0.right} of ${played} clues.`:win.length>1?win.map(p=>esc(p.name)).join(' and ')+` finish on ${cash(max)}.`:`Final score: ${cash(max)}.`}</p></div>
+  ${standings(true)}<div class="row"><button class="b hot big" data-a="again">Play again</button><button class="b" data-a="setup">Change players or rules</button></div>
+  ${S.missed.length?`<div><h3>Clues nobody got</h3><ul class="study" style="margin-top:14px">${S.missed.map(([c,r])=>{const q=CATS[c].q[r];return`<li><span>${CATS[c].n==='Secret identities'||CATS[c].n==='Name that team'?CATS[c].n+': ':''}${q[0]}</span><b>${esc(q[1])}</b><span style="color:var(--soft)">${q[4]}</span></li>`}).join('')}</ul></div>`:''}</main>`};
+
+let last='';
+function render(){
+  if(S.view==='setup')root.innerHTML=vSetup();
+  else root.innerHTML=`<div id="app">${bar()}${S.view==='board'?(S.cur?vClue():vBoard()):S.view==='between'?vBetween():S.view==='final'?vFinal():vEnd()}${S.view==='end'||S.view==='between'?'<div></div>':desk()}</div>`;
+  dealt=false;runTimer();
+  const c=S.cur,scene=[S.view,S.round,c?.c,c?.r,c?.phase,c?.who,S.fin?.phase,S.fin?.i].join();
+  if(scene!==last){if(last&&S.view!=='setup')scrollTo(0,0);last=scene;
+    if(S.view!=='setup')($('[data-focus]')||(!c&&S.view==='board'&&$('.tile:enabled')))?.focus?.({preventScroll:true});
+    say(c?(c.phase==='shown'?`The answer: ${clueOf(c)[1]}`:c.phase==='wager'?'Daily Double':clueOf(c)[0]):S.view==='final'&&S.fin.phase==='clue'?F()[1]:'')}
+}
+
+// ---------- dialogs ----------
+const ask=html=>{dlg.innerHTML=`<form method="dialog">${html}</form>`;dlg.showModal()};
+const confirmBox=(t,p,yes,a)=>ask(`<h2>${t}</h2><p>${p}</p><div class="row"><button class="b hot" value="${a}">${yes}</button><button class="b" value="">Keep playing</button></div>`);
+dlg.addEventListener('close',()=>{const v=dlg.returnValue;dlg.returnValue='';
+  if(v==='quit')act(()=>{const s=S;S=blank();S.cfg=s.cfg;S.names=s.players.map(p=>p.name)});
+  if(v==='skip')act(endRound);
+  if(v==='score'){const n=Math.round(+$('#newscore').value),i=+$('#newscore').dataset.i;if(Number.isFinite(n))act(()=>{P(i).score=n})}
+  if(v.startsWith('turn'))act(()=>{S.ctl=+v.slice(4);S.note=''})});
+
+// ---------- events ----------
+const A={
+  add:()=>{S.names.push('Player '+(S.names.length+1));save();render();$('#name'+(S.names.length-1)).select()},
+  drop:d=>{S.names.splice(+d.i,1);save();render()},
+  start:()=>{past=[];begin();fx.dd();save();render()}, again:()=>A.start(),
+  setup:()=>{const s=S;S=blank();S.cfg=s.cfg;S.names=s.players.map(p=>p.name);past=[];save();render()},
+  undo, sound:()=>{S.cfg.sound=!S.cfg.sound;save();render();fx.buzz()},
+  quit:()=>confirmBox('Start a new game?','This game ends here. The next screen has a button to come back to it.','New game','quit'),
+  skip:()=>confirmBox('End this round?','The clues left on the board won’t be played.','End round','skip'),
+  open:d=>act(()=>open(+d.c,+d.r)),
+  swap:d=>act(()=>{const r=R(),c=+d.c,old=r.cats[c],f=fresh([...S.rounds.flatMap(x=>x.cats)]);let n=f(CATS[old].k);if(n.length)r.cats[c]=n[0]}),
+  buzz:d=>buzz(+d.i),
+  seat:d=>{if(S.view==='end')return;const p=P(+d.i);ask(`<h2>${esc(p.name)}</h2><label><span class="lab">Correct the score</span><input class="field" id="newscore" type="number" data-i="${+d.i}" value="${p.score}" style="margin-top:6px"></label><div class="row"><button class="b hot" value="score">Save score</button>${!solo()&&S.view==='board'&&!S.cur&&S.ctl!==+d.i?`<button class="b" value="turn${+d.i}">Let ${esc(p.name)} pick</button>`:''}<button class="b" value="">Close</button></div>`)},
+  bet:d=>bet(+d.n), choose:d=>S.view==='final'?act(()=>finAnswer(d.o)):act(()=>judge(d.o===clueOf(S.cur)[1],d.o)),
+  reveal:()=>{fx.time();act(reveal)}, peek:()=>act(()=>{S.cur.peek=true}), right:()=>act(()=>judge(true,'')), wrong:()=>act(()=>judge(false,'')),
+  give:d=>act(()=>give(+d.k)), close:()=>act(close),
+  next:d=>act(()=>{S.round++;S.view='board';S.ctl=+d.i;S.note='';dealt=true;fx.dd()}),
+  finshow:()=>act(()=>{S.fin.phase='judge'}), settle:()=>act(settle)};
+const bet=n=>{const max=cap(S.view==='final'?S.fin.i:S.cur.who);n=Math.min(max,Math.max(0,Math.round(n)));if(!Number.isFinite(n))return;
+  S.view==='final'?act(()=>finWager(n)):act(()=>{S.cur.stake=n;S.cur.phase='answer';fx.buzz()})};
+root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+root.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
+  if(f==='wager')return bet($('#bet').valueAsNumber);
+  const t=$('#guess').value.trim();if(!t)return $('#guess').focus();
+  f==='fin'?act(()=>finAnswer(t)):act(()=>judge(matches(t,clueOf(S.cur)),t))});
+root.addEventListener('input',e=>{const d=e.target.dataset;if(d.name)S.names[+d.name]=e.target.value;save()});
+root.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
+  if(d.cfg){S.cfg[d.cfg]=d.cfg==='timer'?+v:d.cfg==='neg'?v==='true':v;$('#hint').textContent=HINT[S.cfg.mode];save()}
+  if(d.ok){act(()=>{S.fin.ok[+d.ok]=v==='true'});$('#ok'+d.ok+v)?.focus()}});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat)return e.preventDefault();if(dlg.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName))return;
+  if(/^[1-6]$/.test(e.key)&&S.cur?.phase==='open')return buzz(e.key-1);
+  const t=e.target.closest?.('.tile'),go={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(t&&go){e.preventDefault();const [dc,dr]=innerWidth>680?go:[go[1],go[0]];let c=+t.dataset.c+dc,r=+t.dataset.r+dr;while(c>=0&&c<6&&r>=0&&r<5){const n=$(`.tile[data-c="${c}"][data-r="${r}"]`);if(!n.disabled){n.focus();break}c+=dc;r+=dr}}});
+
+// ---------- start: pick up a game in progress ----------
+const start=d=>{const s=d?.v===1?d:load(KEY);if(s?.v===1&&(s.view==='setup'||s.rounds?.every(r=>r.cats.every(i=>CATS[i]))))S=s;render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
