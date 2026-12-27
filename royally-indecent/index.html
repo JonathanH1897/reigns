@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Royally Indecent</title>
+<meta name="claude:search" content="Royally Indecent is an adults-only (18+) pass-the-phone party game for 3 to 12 players. Players swipe bawdy court cards left or right: confessions, dares, most-likely-to votes, secret ballots, bluffing, filthy charades, would-you-rather bets, royal decrees and secret missions. Bold playing-card court characters on bright colour fields. Similar to truth or dare, never have I ever, King's Cup and Reigns.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b0d30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--claret:#7b0d30;--deep:#46061e;--pink:#ffb3cf;--hot:#ff5c93;--paper:#fff3f6;--lime:#dff23f;--tomato:#ff5a36;--blue:#2443d8;--ink:#2b0413;
+--bg:var(--claret);--fg:var(--paper);--go:var(--lime);--gothic:"Grenze Gotisch","UnifrakturCook",Georgia,serif;--text:"Grenze",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--fg);font:600 18px/1.35 var(--text);-webkit-tap-highlight-color:transparent;transition:background .25s}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.g{font-family:var(--gothic);font-weight:800;line-height:.95;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--lime);outline-offset:3px}
+#app{height:100%;overflow-x:clip}
+.stage{height:100%;max-width:500px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.page{height:auto;min-height:100%}
+.big{display:block;width:100%;min-height:58px;padding:10px 18px;background:var(--go);color:var(--ink);font:700 22px/1.1 var(--text);border-radius:4px;box-shadow:0 5px 0 var(--ink);text-align:center}
+.big:active,.two button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.big[disabled]{opacity:.45;box-shadow:none;cursor:default}
+.big.alt{background:var(--paper)}
+.link{min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1}
+svg{display:block}
+
+/* title */
+.title{overflow:hidden;gap:14px}
+.title h1{font-size:clamp(62px,20vw,96px);line-height:.78;text-align:center;color:var(--pink);padding-top:10px}
+.court{flex:1;min-height:230px;display:grid;place-items:center}
+.court svg{height:100%;max-height:480px;max-width:100%;filter:none}
+.title p{text-align:center}
+.foot{font-size:15px;font-weight:500;line-height:1.3}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;min-height:44px}
+.bar b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:4px;color:var(--fg)}
+.ico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.law{width:100%;text-align:left;background:var(--ink);color:var(--paper);padding:9px 12px;border-radius:4px;font-size:16px;line-height:1.25;min-height:44px}
+.law u{text-underline-offset:3px;color:var(--lime);white-space:nowrap}
+
+/* pass screen */
+.pass h2{font-size:clamp(60px,19vw,92px);overflow-wrap:anywhere;line-height:.85}
+.pass h2.long{font-size:clamp(40px,12vw,58px)}
+.pass .mode{font:800 34px/1 var(--gothic);margin:12px 0 6px}
+.pass .rule{font-size:19px;max-width:30em}
+.pass .art{flex:1;min-height:120px;margin:0 -16px -34px;position:relative}
+.pass .art svg{position:absolute;inset:0;width:100%;height:100%}
+.pass .big{position:relative}
+.water{background:var(--blue);color:#fff;padding:9px 12px;border-radius:4px}
+
+/* card */
+.deck{flex:1;position:relative;min-height:300px;max-height:620px;perspective:none}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;background:var(--paper);border:2px solid var(--ink);border-radius:14px;transform:rotate(2.2deg)}
+.deck::after{transform:rotate(-1.6deg);background:var(--pink)}
+.card{position:absolute;inset:0;z-index:2;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card.sw{cursor:grab}.card.drag{cursor:grabbing}
+.card.fly{transition:transform .24s ease-in}.card.back{transition:transform .2s ease-out}
+.card.in{animation:deal .26s ease-out}
+@keyframes deal{from{transform:translateY(40px) rotate(-4deg)}}
+.card .art{height:36%;flex:none;border-bottom:2px solid var(--ink);background:var(--art,var(--pink));position:relative;overflow:hidden}
+.card .art svg{position:absolute;left:0;bottom:0;width:100%;height:108%}
+.pip{position:absolute;top:6px;left:12px;font:800 38px/1 var(--gothic);z-index:1}
+.pip small{display:block;font:600 14px/1 var(--text)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:12px;padding:16px 20px;overflow:auto}
+.say{font-weight:600;font-size:28px;line-height:1.16;text-wrap:pretty}
+.say.s{font-size:34px;line-height:1.1}.say.l{font-size:25px}
+.lead{font-size:17px;font-weight:600;color:var(--claret)}
+.stamp{position:absolute;top:18px;z-index:4;padding:6px 14px 8px;font:800 34px/1 var(--gothic);background:var(--ink);color:var(--lime);opacity:0;pointer-events:none;max-width:75%}
+.stamp.r{left:14px;transform:rotate(-7deg)}.stamp.x{right:14px;transform:rotate(7deg);color:var(--pink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two button{min-height:62px;padding:6px 10px;border-radius:4px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);font:700 20px/1.1 var(--text)}
+.two button:last-child{background:var(--go)}
+.two small{display:block;font:500 15px/1.2 var(--text)}
+.ab{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 18px}
+.ab+.ab{border-top:2px solid var(--ink);background:var(--pink);text-align:right}
+.ab .g{font-size:44px}.ab p{font-size:28px;line-height:1.12}
+.ab p.l{font-size:23px}.ab p.lead{font-size:17px}
+.under{display:flex;justify-content:center;min-height:44px;align-items:center}
+.clock{height:14px;background:var(--ink);flex:none}.clock i{display:block;height:100%;width:100%;background:var(--lime);transform-origin:left}
+.order{background:var(--ink);color:var(--lime);font:800 40px/1 var(--gothic);padding:12px 14px 16px;text-align:center}
+.word{font:800 clamp(44px,14vw,66px)/.92 var(--gothic);text-align:center;overflow-wrap:break-word}
+.count{flex:1;display:grid;place-items:center;font:800 min(62vw,300px)/.8 var(--gothic);text-align:center}
+.count.w{font-size:min(30vw,140px)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.names button{min-height:56px;padding:6px 10px;border-radius:4px;background:var(--paper);color:var(--ink);font-weight:700;font-size:20px;border:2px solid var(--ink);overflow-wrap:anywhere;line-height:1.05}
+.names button[aria-pressed=true]{background:var(--ink);color:var(--lime)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:16px;overflow:auto}
+.mid h2{font-size:clamp(40px,12vw,58px)}
+.verdict{align-items:center;text-align:center}
+.verdict .g{font-size:clamp(100px,36vw,180px);line-height:.75}
+.verdict h2{font-size:clamp(34px,10vw,48px)}
+.verdict p{font-size:21px;max-width:19em}
+.step{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;text-align:center}
+.step button{height:72px;background:var(--paper);color:var(--ink);font:700 40px/1 var(--text);border-radius:4px;box-shadow:0 5px 0 var(--ink)}
+.step .g{font-size:120px;line-height:.8}
+
+/* setup */
+.setup{gap:26px;padding-bottom:0}
+.setup h2{font-size:52px}
+.setup h3{font-size:32px;margin-bottom:10px}
+.setup input[type=text],dialog input[type=text],textarea,select{width:100%;min-height:52px;padding:8px 14px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:4px;font-size:19px}
+textarea{min-height:84px;resize:vertical;display:block}
+.setup .add,.sheet .add{width:auto;flex:none;min-height:52px;box-shadow:none;padding:8px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:4px 14px;background:var(--pink);color:var(--ink);border-radius:4px;font-weight:700;overflow-wrap:anywhere}
+.chips button span{margin-left:8px;opacity:.7}
+.opts{display:grid;gap:8px}
+.opts label{display:flex;gap:12px;align-items:center;min-height:56px;padding:9px 14px;border:2px solid var(--pink);border-radius:4px;cursor:pointer;line-height:1.2}
+.opts label:has(:checked){background:var(--pink);color:var(--ink);border-color:var(--pink)}
+.opts input{appearance:none;width:22px;height:22px;flex:none;border:2px solid currentColor;margin:0;border-radius:50%;outline:0}
+.opts input[type=checkbox]{border-radius:3px}
+.opts input:checked{background:var(--claret);box-shadow:inset 0 0 0 3px var(--pink)}
+.opts b{font-weight:700;font-size:20px}.opts small{display:block;font-size:16px;font-weight:500}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sticky{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:var(--claret);z-index:3}
+.note{font-size:16px;font-weight:500}
+.own{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.own li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--pink);padding-top:6px}.own li span{flex:1;overflow-wrap:anywhere}
+
+/* finale */
+.fin{gap:28px}
+.fin .hero{text-align:center;position:relative}
+.fin .hero svg{width:calc(100% + 32px);max-height:340px;margin:calc(-1*max(12px,env(safe-area-inset-top))) -16px 16px;background:var(--hot);border-bottom:4px solid var(--ink)}
+.fin .hero h2{font-size:clamp(56px,17vw,88px);overflow-wrap:anywhere;color:var(--lime)}
+.fin h3{font-size:34px;margin-bottom:12px}
+.score{display:grid;grid-template-columns:minmax(70px,8em) 1fr 2.2em;gap:6px 10px;align-items:center}
+.score span{overflow-wrap:anywhere;line-height:1.05}
+.score i{display:block;height:26px;background:var(--hot);min-width:4px}.score i.top{background:var(--lime)}
+.score b{text-align:right;font-size:22px}
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.aw div{background:var(--pink);color:var(--ink);padding:12px 14px;border-radius:4px;font-size:16px;line-height:1.25}
+.aw .g{font-size:26px;margin-bottom:6px;display:block}
+
+/* sheet */
+dialog{width:min(100%,500px);max-width:none;max-height:88%;margin:auto auto 0;border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:14px 14px 0 0;overflow:auto}
+dialog::backdrop{background:rgba(43,4,19,.72)}
+.sheet{padding:20px 18px max(24px,env(safe-area-inset-bottom));display:grid;gap:18px}
+.sheet:focus{outline:0}.sheet h2{font-size:42px}.sheet h3{font-size:28px;margin-bottom:8px}
+.sheet .score i{background:var(--hot)}
+.sheet li{margin-bottom:6px}.sheet ul{margin:0;padding-left:20px;font-weight:500}
+.sheet .secret{background:var(--ink);color:var(--paper);padding:20px 18px;border-radius:4px;font-size:24px;line-height:1.2}
+@media(max-height:620px){.card .art{height:26%}.pass h2{font-size:52px}.deck{min-height:250px}.body{padding:10px 16px}.ab{padding:8px 16px}.ab .g{font-size:32px}.order{font-size:30px}}
+@media(max-height:700px){.say.s{font-size:27px}.say{font-size:23px}.say.l{font-size:20px}.ab p{font-size:22px}.ab p.l{font-size:19px}}
+@media(max-height:600px){.card .art{height:19%}.body{gap:8px}.order{font-size:26px;padding:8px 10px 10px}.ab{gap:2px}.ab .g{font-size:26px}.ab p.l{font-size:17px}.lead,.ab p.lead{font-size:15px}.law{font-size:14px;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="sheet" aria-label="Game menu"></dialog>
+
+<!-- =====================  THE CARDS  =====================
+One card per line. Starts with heat 1-3, then optional tags, then |
+Tags: t touching, e exes, p phones, c clothes, d needs drinks on
+{p} and {q} become other players, {h} is the player holding the phone,
+{pen} becomes "takes a sip" or "loses a point". -->
+<script>
+const DECKS={
+con:`1|What's the worst chat-up line that has actually worked on you?
+1|What's the pettiest reason you've ever stopped fancying someone?
+1|Which song is on your seduction playlist that absolutely should not be?
+1|How long have you gone without changing your sheets? They can smell a lie.
+1|Which film villain would you let ruin your life?
+1|What's the most desperate thing you've done to get a text back?
+1|Describe your flirting style as a weather forecast.
+1|What's the most embarrassing thing you've ever searched about sex?
+1|Who in this room gives the best "good in bed" energy, and what gives it away?
+1|What's the least sexy thing you find weirdly sexy?
+1|What's your signature move at 2am on a dance floor, and what's its success rate?
+1e|What's the pettiest thing you've done to an ex?
+1|What's your "I'm definitely getting laid tonight" underwear like? Describe the other pair too.
+1|What's a compliment you got years ago that you're still living off?
+2p|Read out the last flirty message you sent. You may not give context.
+2|What's the strangest place you've ever had sex, and who nearly caught you?
+2|Rate your last kiss out of ten and defend the score.
+2|What noise have you made in bed that still wakes you up at 3am?
+2e|Which ex was best in bed? First name only. We're not animals.
+2|What's the worst thing anyone has said to you with their clothes off?
+2|Have you ever faked it? How often, and was it award-worthy?
+2|What's the shortest gap you've had between "hello" and "where are my pants"?
+2|What's in your bedside drawer right now? Leave nothing out.
+2|What did you pretend to be into because it seemed rude not to?
+2|What's the feeblest excuse you've ever used to get out of sex?
+2|Who here do you think is the loudest? Show your working.
+2|What's the least sexy thing you've ever thought about mid-act?
+2|Everyone has a move. Describe yours as a recipe, with timings.
+2|What's your biggest ick, and have you slept with it anyway?
+2|What's the most trouble you've gone to for a disappointing shag?
+2|What's a turn-on you've never told anyone because it's a bit niche?
+2|Have you ever had to leave through a window, a back door or a fire exit? Go on.
+2|What's the most people you've kissed in one night, and how many would you do again?
+3|What's a fantasy you'd admit to in this room? The one you'd admit after two more drinks also counts.
+3|What are you best at in bed? Sell it like a used car.
+3|What kink did you judge right up until you tried it?
+3|If your sex life last month were a film, what's the title and the star rating?
+3|Describe the naughtiest photo on your phone. Describe it. Do not show it.
+3|What toys do you own, and which one has a name?
+3|What's the dirtiest thing anyone's said to you that really, really worked?
+3|Pick someone here: one hour, a locked door and their enthusiastic yes. What's the plan?
+3|Review the worst sex you've ever had as if it were a hotel.
+3|What's your number? You may answer in the form of a riddle.
+3|What do you think about when it's just you? Headlines only.
+3|What have you done in bed that you'd deny under oath?
+3|Who in this room have you had a filthy dream about? "Several" is an answer.
+3|What's the one thing you wish people would just do without being asked? Take notes, everyone.
+3|What's the most noise you've ever made while trying to be quiet, and who heard?`,
+dare:`1|Deliver tomorrow's weather forecast in your most seductive voice.
+1|Do a runway walk to the fridge and back. Smoulder at the fridge.
+1p|Let {p} choose your profile picture until tomorrow.
+1|Give {p} a chat-up line so bad they have to leave the room.
+1|Do your impression of {p} flirting. {p} marks it out of ten.
+1|Eat or drink something as sensually as possible. Do not break eye contact with {p}.
+1|Read the back of the nearest packet aloud as if it's foreplay.
+1|Propose to {p} using only what's within arm's reach.
+1|Do ten squats while narrating them like a romance novel.
+1|Serenade the nearest lamp. Make the lamp feel something.
+1|Speak like a phone-sex line for a bakery until your next turn.
+1p|Let {p} rename themselves in your phone. It stays for a week.
+1|Describe {p} as if they're a very expensive wine.
+1|Seduce a door. {p} plays the door.
+2t|Slow-dance with {p} for thirty seconds to no music. Nobody may laugh.
+2t|Sit on {p}'s lap until your next turn, if they'll have you.
+2t|Whisper the filthiest thing you can think of in {p}'s ear. They must keep a straight face.
+2t|Let {p} draw a royal crest on you, somewhere you both agree on.
+2t|Give {p} a thirty-second shoulder rub and narrate it like a nature documentary.
+2t|Close your eyes. Three volunteers each offer you a hand. Work out whose is whose.
+2|Moan a well-known song until somebody guesses it.
+2p|Text "I had that dream about you again" to a friend who'll find it funny.
+2p|Let {p} read out your last five searches.
+2p|Read your most recent work email aloud as erotica.
+2|Re-enact your worst date. {p} plays you. You play the disaster.
+2|Twerk for ten seconds. Commitment is marked, technique is not.
+2|Demonstrate three styles of kissing on your own hand. Name each one.
+2|You've thirty seconds to auction yourself for one night. The highest bidder gets nothing.
+2|Do your best walk of shame from one side of the room to the other. Include a neighbour.
+2|Leave {p} a breathy voicemail. Perform it live, right here, including the beep.
+3|Give a chair the lap dance of its life. Twenty seconds.
+3|Perform a ten-second fake climax in an accent chosen by {p}.
+3c|Lose one item of clothing. Socks count, coward.
+3c|Swap one item of clothing with {p}, if they're up for it. Keep it on until your next turn.
+3t|Kiss {p} wherever they point. They're allowed to point at the door.
+3td|Do a body shot off {p}, from wherever they'll allow it.
+3t|Let {p} kiss your neck for three seconds, if you both fancy it. You mustn't make a sound.
+3|Talk dirty to {p} using only kitchen vocabulary.
+3|Show the court your favourite position using two pieces of cutlery.
+3|Do your best dirty talk to {p}, who may only reply "please hold".
+3|Teach the court a bedroom technique using a piece of fruit and complete professionalism.
+3t|Give {p} your best lap dance, if they'd like one. {q} picks the song.
+3|Say the filthiest sentence you can that contains no rude words. The court decides if it counts.
+3|Look {p} dead in the eye and tell them, in detail, how you'd seduce them.`,
+fin:`1|flirt their way out of a parking ticket
+1|fall in love with a bartender by Thursday
+1|marry for money and be brilliant at it
+1e|text their ex before the night is over
+1|send a risky message to entirely the wrong person
+1|have a secret dating profile
+1|get everyone here banned from a hotel
+1|kiss somebody in this room before the year is out
+1|give the worst sex advice with the most confidence
+1|ghost someone, then like all their photos
+1|vanish from a party and reappear with their top on backwards
+1|flirt with a satnav
+1|fancy a statue
+1|have an entire outfit that's just for pulling
+2|have had sex in a car this year
+2|own handcuffs, and have lost the key
+2|fall asleep in the middle of it
+2|call out the wrong name
+2|have a playlist for it
+2|sleep with a colleague and then have to do a presentation
+2|keep their socks on
+2|have the highest number in this room
+2|be the reason the neighbours moved out
+2|laugh at the very worst moment
+2|have kissed more than one person here
+2|give a performance review afterwards
+2|be wearing the least impressive underwear right now
+2|say "thank you" at the end
+2|join the mile-high club on a forty-minute flight
+2|do it for the anecdote
+2|get turned on by someone reading the terms and conditions
+3|accidentally start an orgy and then worry about the carpet
+3|be the kinkiest one here, and the best at hiding it
+3|own something they'd have to explain to airport security
+3|secretly love being told what to do
+3|run a threesome with a clipboard
+3|agree to a threesome, then lose their nerve at the door
+3|have a safe word that's a type of cheese
+3|answer a phone call in the middle of it
+3|make good money from pictures of their feet
+3|have thought about somebody in this room this week
+3|get kicked out of a museum for the obvious reason
+3|be good for three goes in one night
+3|have packed for tonight with optimism`,
+bal:`1|Have you ever pretended to be asleep to get out of it?
+1e|Have you looked up an ex this month?
+1|Have you ever regretted a kiss before it was over?
+1|Have you ever fancied a friend's partner?
+1|Have you ever fancied anyone in this room?
+1|Have you ever lied about how many people you've slept with?
+1|Have you ever given a fake name on a night out?
+1|Have you ever stayed with someone mostly for their flat?
+1|Have you ever sent a screenshot to the person it was about?
+2|Have you ever faked an orgasm?
+2|Have you ever slept with someone and never learned their name?
+2|Have you ever had sex somewhere you could've been arrested for it?
+2|Have you ever sent a nude?
+2|Have you ever been caught in the act?
+2|Have you ever slept with someone you worked with?
+2|Have you ever had sex at a party while the party was still going?
+2|Have you ever had a filthy dream about someone in this room?
+2e|Have you ever gone back to an ex for "just one night"?
+2|Have you ever looked something up halfway through?
+2|Have you ever thought "is that it?"
+2|Have you ever kissed anyone in this room?
+2|Are you wearing underwear you'd be embarrassed for this room to see?
+3|Have you ever had a threesome, or regretted turning one down?
+3|Have you ever tied someone up, or been tied up?
+3|Have you ever filmed yourself in bed?
+3|Have you ever slept with someone who's in this room?
+3|Have you ever dressed up for it?
+3|Have you ever pictured somebody else halfway through?
+3|Would you kiss someone in this room tonight?
+3|Have you been even slightly turned on this evening?
+3|Have you had sex in the last 48 hours? With yourself counts.
+3|Do you own anything rude that needs charging?
+3|Have you ever brought food into it?
+3|Is there one person here you'd go home with, no questions asked?
+3|Have you ever had two different people in the same day?`,
+lie:`1|the worst kiss of your life
+1|the most humiliating way you've been turned down
+1|the worst message you've ever sent to the wrong person
+1|your shortest relationship ever
+1|your worst first date
+1|the strangest thing in your bedroom right now
+1|the lie you told to escape a date
+1|the time you flirted with someone and it went terribly wrong
+2|the closest you've come to being caught
+2|the oddest compliment you've had with your clothes off
+2|the time you injured yourself having sex
+2|the weirdest thing you've been asked to do in bed
+2|the worst thing that has happened to your underwear in public
+2|a scar, tattoo or piercing nobody here has seen
+2|the time a pet ruined the moment
+2|the most awkward morning after of your life
+2|a time you walked in on something you can't unsee
+2|the best sex you've had in a truly terrible location
+3|your most ambitious failure in bed
+3|something you bought from a sex shop, and what became of it
+3|the filthiest thing you've ever agreed to
+3|the last time you were the loud one
+3|the time you nearly had a threesome
+3|the kinkiest thing you've done on a weekday`,
+qck:`1|things you could say at the dentist and in bed
+1|ways a duchess would say "bum"
+1|good reasons to keep your socks on
+1|dreadful pet names for a lover
+1|excuses for all that noise last night
+1|jobs that sound sexy and aren't
+1|smells that would end a date
+1|film titles that sound filthy
+1|sports that sound rude
+1|things that are better wet
+1|things you should never lick
+1|reasons {p} would be a terrible wing-person
+1|things that last less than a minute
+2|places nobody should ever have sex
+2|terrible names for a sex shop in a tiny village
+2|things that get bigger when you play with them
+2|things you should never say straight afterwards
+2|safe words that would kill the mood instantly
+2|things you'd say to a plumber and to a lover
+2|ways to tell a medieval king that you're horny
+2|things {p} has definitely whispered in someone's ear
+2|things you'd expect to find in {p}'s bedside drawer
+2|noises that would ruin the moment
+2|songs that become filthy if you add "in my pants"
+2|kitchen items you'd regret using
+2|vegetables, from least to most flirtatious
+3|euphemisms for a night in on your own
+3|things you don't want to hear from under the duvet
+3|reasons somebody should sleep with {p}
+3|rejected names for a sex position
+3|things you'd need for a very classy orgy
+3|things you can do with both hands and no shame
+3|chapter titles from {p}'s erotic autobiography`,
+wyr:`1|Moan every time you sit down~Wink every time you say hello
+1|Give up sex for a year~Give up your phone for a year
+1|Go on a date in a wetsuit~Go on a date in roller skates
+1|Have your browser history read at your wedding~Have your messages read at your funeral
+1|Date someone who narrates everything~Date someone who keeps score
+1|Hear a loud ding whenever someone fancies you~Never, ever find out
+1|Be caught practising dirty talk in the mirror~Be caught kissing the mirror
+1|Be an amazing kisser with terrible breath~Be a terrible kisser who smells incredible
+2|Walk in on your boss~Have your boss walk in on you
+2|Sext the group chat by mistake~Sext your landlord by mistake
+2|Have your sex face on your passport~Have your sex noise as your ringtone
+2|Be incredible in bed and nobody believes you~Be dreadful and everyone thinks you're a legend
+2|A lover who laughs at the worst moment~A lover who says "good game" afterwards
+2|Always finish far too soon~Never quite get there
+2|Be tied up~Do the tying
+2|In a tent in a thunderstorm~In a cupboard at a wedding
+2|Strip for this room~Sing for this room, stone-cold sober
+2|Only ever do it to the news~Only ever do it to your own ringtone
+2|Share a bath with everyone here, one at a time~Share a bed with everyone here, all at once
+2|A one-star review of you in bed, online for ever~A five-star one that your whole family has read
+3|Never be kissed again~Never get head again
+3e|One more night with your ex~One night with your ex's new partner
+3|Lights blazing with live commentary~Pitch dark with the whole court listening next door
+3|A partner with a foot thing~A partner with a clown thing
+3|A threesome with two strangers~A threesome with two people in this room
+3|Be spanked every time you swear~Do the spanking every time anyone else does
+3|Ten seconds of the best sex ever~Two hours of perfectly fine
+3|Have your fantasies read out here~Hear everybody else's
+3|Only ever be on top~Never be on top again
+3|Everyone here knows your kink~You know everyone else's and can't say a word`,
+mel:`1|the least sexy vegetable
+1|a word for "bum"
+1|the sexiest accent
+1|the sexiest job
+1|the least sexy shoe
+1|the body part you'd insure
+1|a celebrity everyone here would sleep with
+1|the biggest flirt in this room
+1|the worst place to get a love bite
+1|a smell that gets people going
+1|the worst possible safe word
+1|a film that counts as foreplay
+2|the best room that isn't the bedroom
+2|the perfect length, in minutes
+2|the ideal number of people in a bed
+2|who here is the best kisser
+2|the noisiest person in this room
+2|lights on or lights off
+2|something that's better with whipped cream
+2|the best time of day for it
+2|who here has the filthiest mind
+2|a polite word for sex
+3|top or bottom
+3|who here would be naked first
+3|a kink everyone secretly has
+3|the best position
+3|who here has the best bedside drawer
+3|something you'd do blindfolded
+3|the most overrated thing in bed
+3|the most underrated thing in bed`,
+dec:`1|Nobody may say "yes" or "no". Anyone who does {pen}.
+1|{p} is to be addressed only as "Your Filthiness".
+1|Every sentence spoken to {h} must end in "my liege".
+1|Pointing is forbidden. Elbows only.
+1|Everyone must moan softly whenever they sit down.
+1|All drinks must be held in the wrong hand.
+1|Nobody may swear. Shout "crumpets" instead.
+1|{p} is not to be believed, about anything, by anyone.
+1|Anyone who leaves the room must blow a kiss to the whole court.
+1|Anyone caught saying "sorry" must compliment somebody's bum.
+1|Questions may only be answered with questions.
+1p|Anyone who looks at their own phone must read out their last message.
+2|No real names. Use your first pet plus the first street you lived on.
+2|Whenever someone says something rude by accident, the last to shout "scandal!" {pen}.
+2|{h} may start a staring contest at any time. Whoever blinks first {pen}.
+2|All requests must be made in a breathy whisper.
+2d|{h} and {p} are now married. When one drinks, both drink.
+2d|{p} is the royal taster and must sip whenever {h} does.
+2|Anyone who laughs at an innuendo {pen}. Innuendos are encouraged.
+2|Everyone must flirt with their seat before sitting on it.
+2t|Hold hands with a neighbour, if they're happy to, until this decree ends.
+3|{p} is head of the harem. Nobody may fetch a drink without their blessing.
+3|Everyone must end each sentence with "in bed".
+3|Anyone who breaks eye contact with {h} first {pen} and says "yes, boss".
+3|{h} may say "kneel" once. The last one down {pen}.
+3t|{h} and {p} must stay touching at all times, if they both agree. Knees count.`,
+mis:`1|Get someone to say "it's too big".
+1|Get someone to say "harder".
+1|Convince somebody you once dated a magician.
+1|Get two different people to compliment your mouth.
+1|Get someone to feed you something.
+1|Make somebody blush. You need a witness.
+1|Get someone to smell you and describe it.
+1|Wink at every single person here without anyone mentioning it.
+1|Hold eye contact with someone until they ask what your problem is.
+1|Get the whole room chanting somebody's name.
+1|Slip "in my professional erotic opinion" into a conversation unchallenged.
+1|Get someone to follow you out of the room without saying why.
+2|Get someone to say "I'm coming".
+2|Get someone to say "wet" three times.
+2|Find out the colour of somebody's underwear without asking directly.
+2|Stroke an object suggestively until somebody comments on it.
+2|Get someone to say your name breathlessly.
+2|Get someone to explain a sex term to you, in detail, as if you've never heard of it.
+2|Get someone to say "I've never tried it, but I would".
+2|Give a tiny moan every time one person drinks, until they notice.
+2t|Get somebody to sit on your lap.
+2t|Get offered a massage without asking for one.
+2|Get someone to say "just put it in".
+3c|Get someone to take off or undo something. Shoes don't count.
+3|Get someone to admit they'd sleep with a person in this room.
+3|Get someone to say "spank me", in any context.
+3|Get someone to demonstrate a sex position with their hands.
+3|Convince somebody you own a sex swing.
+3|Get someone to call you "Daddy", "Mummy" or "boss".
+3|Get two people to argue about which position is best.`,
+fft:`1|Pour everybody's drinks for the rest of the night, and curtsey each time.
+1|Give a one-minute speech in praise of the winner's bottom.
+1|Kneel and swear loyalty in the most suggestive terms available.
+1|Wear whatever the winner puts on your head until you go home.
+2|Perform a love song to the winner. Choreography is compulsory.
+2|Do a dramatic reading of any text message the winner picks from their own phone.
+2|Narrate the winner's every move, in a husky voice, for the next five minutes.
+2|Refer to yourself as "the royal plaything" until midnight.
+3|Give the throne (the winner's chair, winner optional) a farewell lap dance.
+3|Describe, at length, what the winner would be like in bed. Flattery is wise.
+3|Fake the climax of the century. The winner conducts, like an orchestra.`
+};
+const WORDS=`Garden hose,Bouncy castle,Toothpaste,Baguette,Yoga mat,Car wash,Stuffed-crust pizza,Water slide,Cucumber,Vacuum cleaner,Nutcracker,Trampoline,Plunger,Wet wipes,Rolling pin,Doughnut,Drum kit,Submarine,Bishop's hat,Umbrella,Hot-dog bun,Ketchup bottle,Rodeo,Escalator,Sausage roll,Candle,Zip,Fire engine,Ice lolly,Custard,Fondue,Saddle,Joystick,Letterbox,Cork,Tuba,Melon,Bagpipes,Screwdriver,Whipped cream,Pole vault,Tent peg,Croissant,Lighthouse,Sponge,Flagpole,Milkshake,Hammock,Meatballs,Tug of war,Snorkel,Pogo stick,Mayonnaise,Cannon,Bowling ball,Pencil sharpener,Marshmallow,Bicycle pump,Clam,Leaf blower,Spaghetti,Knitting,Golf,Oven glove,Rocket launch,Jelly,Turnip,Sleeping bag,Coconut,Church organ,Revolving door,Kebab,Space hopper,Pastry chef,Champagne cork,Cactus,Hosepipe ban,Two-man bobsleigh,Pressure washer,Wellington boot,Flute,Pepper grinder,Lollipop,Parallel parking,Wheelbarrow,Gravy,Tunnel,Cricket bat,Peach,Caterpillar,Duvet,Fishing rod,Corn on the cob,Mop and bucket,Eclair`.split(',');
+const SNARK={
+did:["No shame whatsoever. The court approves.","That was disgusting. Well done.","History will not be kind, but the scoreboard is.","The Bishop has asked for a copy.","We've all learned something, sadly.","Your ancestors looked away.","Bold. Unhygienic. Bold."],
+no:["The court is disappointed, not surprised.","A coward, but a hydrated one.","Dignity intact. Boring, but intact.","The Jester is writing this down.","Fine. We'll just imagine it.","So mysterious. So damp."],
+point:["The people have spoken, and they pointed.","No appeal. Look at that face.","It's always the ones you'd most expect.","Nobody even hesitated."],
+fool:["They swallowed the lot.","A tongue of pure silver.","Never lend this person money."],
+caught:["We saw straight through it.","That face hides nothing.","Terrible liar. Lovely company."],
+fast:["Fast, sloppy, but it counts.","Suspiciously good under pressure.","You've done that before."],
+choke:["It happens to everyone.","Performance anxiety. Nobody panic.","All that build-up for nothing."],
+match:["Get a room.","Same gutter, same mind.","Indecently in sync."],
+nomatch:["No chemistry. Not even biology.","Two ships, passing, embarrassed.","You two shouldn't share a taxi."],
+filth:["Mouth like a tavern.","Someone fetch the holy water.","Those words will never be innocent again."],
+clean:["Pure as snow. Get out.","That was filthy in the sense of poorly done."]};
+</script>
+
+<script>
+{
+/* ---------- the court: characters drawn in playing-card inks ---------- */
+const I='#2b0413',C='#7b0d30',D='#46061e',P='#ffb3cf',H='#ff5c93',W='#fff3f6',L='#dff23f',R='#ff5a36',B='#2443d8',S1=`stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const pa=(d,f,x='')=>`<path d="${d}" fill="${f}" ${S1} ${x}/>`,ci=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S1}/>`,li=(d,w=3,c=I)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const HEAD='M78 104c0-34 18-54 42-54s42 20 42 54c0 36-20 62-42 62s-42-26-42-62z';
+const eye={
+ lid:(x,dx=0,l)=>`<ellipse cx="${x}" cy="108" rx="12" ry="8.5" fill="#fff"/><circle cx="${x+dx}" cy="110" r="5.5" fill="${I}"/><path d="M${x-13} 108a13 10 0 0 1 26 0z" fill="${l}"/>${li(`M${x-14} 108h28`,3.5)}`,
+ wide:(x,dx=0)=>`<ellipse cx="${x}" cy="107" rx="11.5" ry="12" fill="#fff" ${S1}/><circle cx="${x+dx}" cy="108" r="4.5" fill="${I}"/>`,
+ wink:x=>li(`M${x-13} 105q13 12 26 0`,4)+li(`M${x-9} 111l-4 6M${x} 113v7M${x+9} 111l4 6`,3)};
+const mouth={
+ lips:pa('M102 143q9-8 18-2 9-6 18 2-8 13-18 13t-18-13z',R)+li('M103 143q17 6 34 0',2.5),
+ smirk:li('M106 146q20 6 32-10',4),
+ grin:pa('M96 137h48q-2 25-24 25t-24-25z',I)+`<path d="M99 139h42v6h-42z" fill="#fff"/>`+pa('M112 150h19v17a9.5 9.5 0 0 1-19 0z',H)+li('M121.500 152v12',2),
+ purse:pa('M112 145q8-6 16 0-2 9-8 9t-8-9z',R),
+ sing:pa('M106 138q14-6 28 0 2 24-14 24t-14-24z',I)+`<path d="M110 154q10-7 20 0-3 7-10 7t-10-7z" fill="${H}"/>`,
+ worry:li('M106 150q14-10 28 0',4)};
+const face=(sk,sh,{l,r,m,brow='M88 92q13-9 26-2M126 90q13-7 26 2',ch=1,front='',back='',body=C,bs=D,collar=''})=>
+ back+pa('M22 236c2-42 42-54 98-54s96 12 98 54z',body)+`<path d="M120 183.500c54 0 94 11 96.500 52H120z" fill="${bs}"/>`+
+ pa('M103 150h34v42q-17 12-34 0z',sh)+collar+pa(HEAD,sk)+`<path d="M120 51.500c23 0 40.500 19 40.500 52.500 0 35-19 60.500-40.500 60.500z" fill="${sh}"/>`+
+ (ch?`<circle cx="92" cy="130" r="9" fill="${H}" opacity=".55"/><circle cx="148" cy="130" r="9" fill="${H}" opacity=".55"/>`:'')+
+ l+r+li(brow,4)+li('M120 108v18q0 7-9 5')+m+front;
+const ruff=f=>[...Array(9)].map((_,i)=>ci(56+i*16,194-Math.sin((i+.5)/9*3.14)*-10,13,i%2?W:f)).join('');
+const bell=(x,y)=>ci(x,y,9,L)+li(`M${x} ${y+1}v6`,2.5);
+const T={a:['#ffd9c7','#f3b49c'],b:['#c98457','#a9663c'],c:['#8a4f33','#6d3922'],d:['#f1c39a','#d99f70']};
+const ART={
+queen:()=>face(...T.b,{l:eye.lid(102,3,C),r:eye.wink(139),m:mouth.lips,body:R,bs:C,collar:ruff(P),
+ back:[[72,92,26],[168,92,26],[66,126,22],[174,126,22],[86,60,28],[154,60,28],[120,46,30]].map(a=>ci(...a,C)).join(''),
+ front:`<circle cx="144" cy="138" r="2.600" fill="${I}"/>`+pa('M80 60l-10-44 26 20 24-32 24 32 26-20-10 44q-40-14-80 0z',L)+ci(70,15,5,R)+ci(120,4,5,R)+ci(170,15,5,R)+ci(120,42,6,H)+ci(96,46,4,B)+ci(144,46,4,B)}),
+jester:()=>face(...T.a,{l:eye.wide(102,4),r:eye.wide(138,-4),m:mouth.grin,body:B,bs:C,brow:'M88 88q12-12 26-4M126 84q14-8 26 4',
+ collar:[...Array(6)].map((_,i)=>pa(`M${42+i*26} 184h26l-13 32z`,i%2?L:H)).join('')+ci(55,218,5,L)+ci(107,218,5,L)+ci(159,218,5,L),
+ front:pa('M94 70C96 26 118 8 154 4c-12 18-14 40-6 66z',L)+pa('M122 62C96 26 38 22 22 86c24-18 44-4 54 18q20-22 46-22z',H)+pa('M118 62c26-36 84-40 100 24-24-18-44-4-54 18q-20-22-46-22z',B)+bell(22,92)+bell(218,92)+bell(157,6)}),
+bishop:()=>face(...T.d,{l:eye.lid(102,6,P),r:eye.lid(138,6,P),m:mouth.purse,body:W,bs:P,brow:'M88 90q12-10 26 0M126 86q14-10 26 2',
+ collar:pa('M84 184q36 22 72 0l10 52H74z',C)+pa('M112 194h16v42h-16z',L),
+ back:ci(76,116,14,W)+ci(164,116,14,W),
+ front:pa('M78 82 66 38q30-10 54-38 24 28 54 38l-12 44q-42-18-84 0z',W)+pa('M112 9l8-9 8 9v62q-8-1-16 0z',R)+li('M69 50q51-22 102 0',4,C)+pa('M170 96q-9 13 0 17 9-4 0-17z','#8fb4ff')}),
+duchess:()=>face(...T.a,{l:eye.lid(102,-6,H),r:eye.lid(138,-6,H),m:'',body:H,bs:C,brow:'M88 86q12-10 26 2M126 92q13-9 26-4',
+ back:pa('M64 122C34 60 74 4 120 4s86 56 56 118z',P)+ci(62,126,15,P)+ci(178,126,15,P)+ci(66,152,13,P)+ci(174,152,13,P),
+ front:li('M84 50q36-20 72 0M80 34q40-22 80 0',3)+pa('M94 14h52l-10 14h-32z',C)+pa('M119 12V-14l22 22z',W)+
+  pa('M120 212 52 160a86 86 0 0 1 136 0z',L)+li('M120 212 72 142M120 212 96 131M120 212V126M120 212l24-81M120 212l48-70',2.5)+ci(120,212,6,R)}),
+spy:()=>face(...T.c,{l:'',r:'',m:mouth.purse,body:D,bs:I,brow:'M0 0',
+ back:pa('M120 14C54 14 44 96 50 206h140c6-110-4-192-70-192z',R),
+ front:pa('M76 98q44-16 88 0 3 28-20 28-16 0-24-13-8 13-24 13-23 0-20-28z',I)+['101','139'].map(x=>`<ellipse cx="${x}" cy="109" rx="10" ry="6.500" fill="#fff"/><circle cx="${+x+4}" cy="109" r="4" fill="${I}"/>`).join('')+
+  pa('M113 142a7.500 7.500 0 0 1 15 0v46h-15z',T.c[0])+pa('M98 184q22-10 42 0 8 26-6 40h-30q-14-14-6-40z',T.c[0])+li('M106 198h26M106 210h26',2.5)}),
+courtier:()=>face(...T.d,{l:eye.lid(102,5,B),r:eye.lid(138,5,B),m:li('M108 152q14 6 26-4',4),body:L,bs:'#b9cc1c',brow:'M88 94l26-8M126 88q12-10 26-2',
+ back:pa('M70 84c-14 40-8 80-22 100h144c-14-20-8-60-22-100z',C),collar:pa('M76 186l44 26 44-26 10 20-54 24-54-24z',W),
+ front:pa('M120 137c-10-8-22 8-38-6 2 20 28 22 38 12 10 10 36 8 38-12-16 14-28-2-38 6z',C)+pa('M114 158h12l-6 16z',C)+
+  pa('M150 34C176-10 232 4 226 66c-18-22-44-14-68-4z',H)+li('M154 52q36-34 66 0',2.5)+pa('M78 72q2-56 42-56t42 56z',B)+pa('M34 74q86-34 172 0-86 24-172 0z',B)+li('M80 62q40-14 80 0',5,L)}),
+hood:()=>face(...T.b,{l:'',r:'',m:'',ch:0,body:T.b[0],bs:T.b[1],brow:'M0 0',
+ collar:pa('M50 190q70 34 140 0v14q-70 34-140 0z',L),
+ front:pa('M66 120C60 40 100 14 120 6c20 8 60 34 54 114-2 48-14 74-54 80-40-6-52-32-54-80z',D)+`<path d="M120 8c20 8 58 34 52.500 112-2 46-14 72-52.500 78z" fill="${I}"/>`+
+  ['100','140'].map(x=>`<ellipse cx="${x}" cy="108" rx="13" ry="11" fill="#fff" ${S1}/><circle cx="${+x+5}" cy="113" r="5" fill="${I}"/>`).join('')+
+  pa('M176 150h44v9h-44zM176 221h44v9h-44z',L)+pa('M181 159h34q0 18-14 31 14 13 14 31h-34q0-18 14-31-14-13-14-31z',W)+`<path d="M187 170h22q-3 9-11 16-8-7-11-16zM186 219q2-12 12-14 10 2 12 14z" fill="${R}"/>`}),
+bard:()=>face(...T.c,{l:eye.wink(102),r:eye.wink(138),m:mouth.sing,body:H,bs:C,collar:ruff(L),
+ back:ci(76,112,17,I)+ci(164,112,17,I),
+ front:pa('M150 34c22-40 48-42 64-34-10 8-14 30-48 48z',L)+pa('M66 84C44 34 100 14 140 20c48 6 48 44 30 62-34-18-70-16-104 2z',R)+li('M68 84q50-24 102-3',5)+
+  [[24,100],[206,120]].map(([x,y])=>`<g transform="translate(${x} ${y})">`+li('M8 24V-6l20-5v28',4)+ci(3,25,6,I)+ci(23,18,6,I)+'</g>').join('')}),
+knight:()=>face(...T.a,{l:eye.wide(102,-3),r:eye.wide(138,-3),m:mouth.worry,body:'#aebcf5',bs:'#7f90dd',brow:'M88 92l24-10M152 92l-24-10',
+ back:pa('M114 30C96-14 40-10 28 40c22-16 44-10 62 12z',R)+pa('M64 176C56 60 84 24 120 24s64 36 56 152q-56 26-112 0z','#7f90dd'),
+ collar:pa('M66 182q54 24 108 0l8 18q-62 26-124 0z','#dfe5ff'),
+ front:pa('M66 80q54-40 108 0l8-26Q120 0 58 54z','#dfe5ff')+li('M80 56q40-28 80 0M78 66q42-28 84 0',3)+ci(67,84,6,L)+ci(173,84,6,L)+pa('M172 104q-9 13 0 17 9-4 0-17z','#8fb4ff')}),
+pair:()=>`<g transform="translate(-22 48) scale(.8)">${ART.courtier()}</g><g transform="translate(92 48) scale(.8)">${ART.queen()}</g>`+pa('M120 60c-26-20-22-44-6-44 6 0 6 6 6 6s0-6 6-6c16 0 20 24-6 44z',R)
+};
+const art=(k,al='xMidYMax meet')=>`<svg viewBox="${k==='pair'?'-24 0 310 232':'0 -14 240 246'}" preserveAspectRatio="${al}" aria-hidden="true">${ART[k]()}</svg>`;
+const poster=()=>`<svg viewBox="0 0 300 440" role="img" aria-label="A double-ended playing card: a winking queen on top and a jester with his tongue out underneath"><rect x="2" y="2" width="296" height="436" rx="16" fill="${W}" stroke="${I}" stroke-width="4"/>
+<defs><clipPath id="up"><path d="M26 26h248v194H26z"/></clipPath></defs>
+<g clip-path="url(#up)"><path d="M26 26h248v194H26z" fill="${H}"/><g transform="translate(44 38) scale(.88)">${ART.queen()}</g></g>
+<g transform="rotate(180 150 220)"><g clip-path="url(#up)"><path d="M26 26h248v194H26z" fill="${L}"/><g transform="translate(44 38) scale(.88)">${ART.jester()}</g></g></g>
+<path d="M26 26h248v388H26zM26 220h248" fill="none" stroke="${I}" stroke-width="4"/>
+${[0,180].map(a=>`<g transform="rotate(${a} 150 220)"><rect x="12" y="12" width="40" height="66" fill="${W}"/><text x="31" y="44" text-anchor="middle" font-family="Grenze Gotisch,Georgia,serif" font-weight="800" font-size="40" fill="${a?B:R}">${a?'J':'Q'}</text><path d="M31 74c-19-14-15-24-6-24 5 0 6 5 6 5s1-5 6-5c9 0 13 10-6 24z" fill="${a?B:R}"/></g>`).join('')}</svg>`;
+
+/* ---------- small helpers ---------- */
+const $=s=>document.querySelector(s),app=$('#app'),sheet=$('#sheet');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),one=a=>a[rnd(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ri:'+k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem('ri:'+k,JSON.stringify(v))}catch{}};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const cards={};for(const k in DECKS)cards[k]=DECKS[k].split('\n').map(l=>{const i=l.indexOf('|');return{lv:+l[0],tags:l.slice(1,i),t:l.slice(i+1)}});
+let used=new Set(load('used',[])),own=load('own',[]),mute=load('mute',false),before=null,timers=[],busy=false,ac;
+const after=(ms,f)=>timers.push(setTimeout(f,ms));
+const tone=(f,d=.12,type='triangle',v=.18,at=0)=>{if(mute)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+const sfx={tick:()=>tone(620,.08),go:()=>{tone(880,.35,'square',.1);tone(1320,.35,'triangle',.12)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.16,i*.09)),lose:()=>[330,277,220].forEach((f,i)=>tone(f,.28,'sawtooth',.07,i*.14)),end:()=>[200,160].forEach((f,i)=>tone(f,.4,'square',.1,i*.18)),swish:()=>tone(300,.07,'sine',.14)};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const awake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}};
+
+/* ---------- state ---------- */
+const fresh=()=>({v:1,screen:'title',players:[],draft:'',opts:{heat:2,len:14,drink:true,errands:true,off:''},turn:0,total:0,who:0,bag:[],laws:[],cur:null,...load('setup',{})});
+let S=fresh();
+const save=()=>{if(S.screen==='game'||S.screen==='deal')store('game',S);store('setup',{players:S.players.map(p=>({name:p.name})),opts:S.opts})};
+const holder=()=>S.players[S.who],drink=()=>S.opts.drink;
+const allowed=c=>c.lv<=S.opts.heat&&![...c.tags].some(t=>t==='d'?!drink():S.opts.off.includes(t));
+function draw(deck){
+ const prog=S.total?Math.min(1,S.turn/S.total):.5,all=[...cards[deck],...own.filter(o=>o.k===deck).map(o=>({lv:1,tags:'',t:o.t,own:1}))].filter(allowed);
+ let pool=all.filter(c=>!used.has(c.t));
+ if(!pool.length){all.forEach(c=>used.delete(c.t));pool=all}
+ const w=c=>c.own?5:c.lv===1?(S.opts.heat===3?.5:1)*(1.1-.8*prog):c.lv===2?.5+.6*prog:.35+1.300*prog;
+ let x=Math.random()*pool.reduce((s,c)=>s+w(c),0),c=pool.at(-1);
+ for(const k of pool)if((x-=w(k))<=0){c=k;break}
+ used.add(c.t);store('used',[...used]);return c.t}
+function fill(t){const o=shuf(S.players.filter((_,i)=>i!==S.who).map(p=>p.name));
+ return t.replaceAll('{p}',o[0]).replaceAll('{q}',o[1]??o[0]).replaceAll('{h}',holder().name).replaceAll('{pen}',drink()?'takes a sip':'loses a point')}
+const sip=n=>drink()?`${n} sip${n>1?'s':''}`:`−${n} point${n>1?'s':''}`;
+const penL=n=>drink()?`Take ${n} sip${n>1?'s':''}`:`Lose ${n} point${n>1?'s':''}`;
+const punish=(p,n)=>{if(drink())p.sips+=n;else p.score=Math.max(0,p.score-n)};
+
+/* ---------- the nine games ---------- */
+const M={
+bargain:{n:4,name:'Pick your poison',who:'jester',bg:H,fg:I,rule:'Confess something, or do something stupid. You choose before you see the card.',
+ deal:c=>c.step='pick',
+ view(c){return c.step==='pick'?card({who:'bishop',art:H,say:'The Bishop wants a confession. The Jester wants a performance. Who gets you tonight?',l:['Confess','worth 2'],r:['Perform','worth 3']}):
+  card({who:c.k==='con'?'bishop':'jester',art:c.k==='con'?H:L,pip:c.k==='con'?2:3,say:c.t,l:['No chance',penL(2)],r:['Done it',`+${c.k==='con'?2:3} scandal`],burn:1})},
+ swipe(c,d){if(c.step==='pick'){c.k=d<0?'con':'dare';c.step='do';c.t=fill(draw(c.k));return render()}
+  const p=holder(),n=c.k==='con'?2:3;if(d>0){p.score+=n;p.did++;verdict('+'+n,p.name,one(SNARK.did),1)}else{punish(p,2);p.no++;verdict(drink()?'2':'−2',`${p.name}: ${sip(2)}`,one(SNARK.no),0)}},
+ burn(c){c.t=fill(draw(c.k))}},
+fingers:{n:2,name:'Point the finger',who:'duchess',bg:R,fg:I,rule:'Read it out. On three, everyone points at the guilty party.',
+ deal(c){c.step='read';c.t=fill(draw('fin'));c.sel=[]},
+ view(c){return c.step==='read'?card({who:'duchess',art:R,lead:'Who is most likely to…',say:c.t+'?',go:['Count us in','count'],burn:1}):
+  `${bar()}<div class="mid"><h2>Who got the most fingers?</h2><p>Pick more than one if it's a tie.</p><div class="names">${S.players.map((p,i)=>`<button data-a="sel" data-v="${i}" aria-pressed="${c.sel.includes(i)}">${esc(p.name)}</button>`).join('')}</div></div><button class="big" data-a="sentence" ${c.sel.length?'':'disabled'}>Sentence them</button>`},
+ count:['Point!','who'],
+ burn(c){c.t=fill(draw('fin'))}},
+quick:{n:2,name:'Finish fast',who:'hood',bg:P,fg:I,rule:'Name three things in eight seconds. The court decides if they count.',
+ deal(c){c.step='ready';c.t=fill(draw('qck'))},
+ view(c){return c.step==='ready'?`${bar()}<div class="mid" style="text-align:center"><h2>Eight seconds. Three answers. No thinking.</h2><p>The clock starts the moment you see the card. Read it out loud.</p></div><button class="big" data-a="run">Go</button>`:
+  card({who:'hood',art:P,pip:2,clock:1,lead:'Name three…',say:c.t,l:['Too slow',penL(2)],r:['Nailed it','+2 scandal'],burn:1})},
+ run(c){clock(8,()=>{})},
+ swipe(c,d){const p=holder();if(d>0){p.score+=2;p.fast++;verdict('+2',p.name,one(SNARK.fast),1)}else{punish(p,2);verdict(drink()?'2':'−2',`${p.name}: ${sip(2)}`,one(SNARK.choke),0)}},
+ burn(c){c.step='ready';c.t=fill(draw('qck'))}},
+filthy:{n:1,name:'Make it filthy',who:'bard',bg:C,fg:P,rule:"The words are innocent. You won't be. Describe each one as rudely as you can until someone guesses it.",
+ deal(c){c.step='ready';c.got=[];c.w=word()},
+ view(c){return c.step==='ready'?`${bar()}<div class="mid"><h2>45 seconds of pure filth</h2><p>Don't say the word or any part of it. If your description would be fine at a christening, it doesn't count.</p><p>Swipe right when they guess it. Swipe left to skip.</p></div><button class="big" data-a="run">Start talking dirty</button>`:
+  card({who:'bard',art:H,clock:1,word:c.w,l:['Skip',''],r:['Got it','+1 scandal']})},
+ run(c){clock(45,()=>{const p=holder(),n=c.got.length;p.score+=n;p.filth+=n;verdict('+'+n,p.name,n?one(SNARK.filth)+' Ruined for ever: '+list(c.got.map(x=>x.toLowerCase()))+'.':one(SNARK.clean),n>0,1)})},
+ swipe(c,d){if(d>0){c.got.push(c.w);tone(880,.12)}c.w=word();soft()}},
+liar:{n:1,name:'Lying tongue',who:'courtier',bg:L,fg:I,rule:'Only {h} looks at the screen. You get a story to tell, and an order to be honest or lie.',
+ deal(c){c.step='secret';c.t=fill(draw('lie'));c.lie=rnd(2)},
+ view(c){return c.step==='secret'?card({who:'courtier',art:L,pip:3,lead:'Tell the court about…',say:c.t+'.',order:c.lie?'Make it all up':'Tell the truth',go:["I'll remember that",'tell'],burn:1}):
+  c.step==='tell'?`${bar()}<div class="mid"><p>${esc(holder().name)} will now tell us about</p><h2>${esc(c.t)}</h2><p>Ask as many questions as you like. When you've heard enough, vote: thumbs up for truth, thumbs down for lies.</p></div><button class="big" data-a="count">Vote on three</button>`:
+  card({who:'courtier',art:L,pip:3,lead:'The story was…',say:c.lie?'a filthy great lie.':'true. Every sordid word.',l:['Caught',penL(2)],r:['Fooled most','+3 scandal'],s2:1})},
+ count:['Thumbs!','res'],
+ swipe(c,d){const p=holder();if(d>0){p.score+=3;p.fool++;verdict('+3',p.name,one(SNARK.fool),1)}else{punish(p,2);verdict(drink()?'2':'−2',`${p.name}: ${sip(2)}`,one(SNARK.caught),0)}},
+ burn(c){c.t=fill(draw('lie'));c.lie=rnd(2)}},
+ballot:{n:1,name:'Secret ballot',who:'spy',bg:D,fg:P,rule:'The phone goes round. Everyone answers in private. We only ever see the total.',
+ deal(c){c.step='cover';c.i=0;c.yes=0;c.t=fill(draw('bal'));c.g=Math.round(S.players.length/2)},
+ view(c){const n=S.players.length,p=S.players[(S.who+c.i)%n];
+  if(c.step==='cover')return`${bar()}<div class="mid"><p>Voter ${c.i+1} of ${n}</p><h2>${esc(p.name)} votes alone</h2><p>Everyone else, eyes off. The phone keeps the count and forgets who said what.</p></div><button class="big" data-a="ask">I'm ${esc(p.name)}</button>`;
+  if(c.step==='ask')return card({who:'spy',art:P,say:c.t,l:['No',''],r:['Yes',''],burn:1});
+  return`${bar()}<div class="mid"><p>${esc(c.t)}</p><h2>${esc(holder().name)}, how many said yes?</h2><div class="step"><button data-a="g" data-v="-1" aria-label="Fewer">−</button><span class="g">${c.g}</span><button data-a="g" data-v="1" aria-label="More">+</button></div><p>Spot on wins 3. One out wins 1. Discuss it loudly first.</p></div><button class="big" data-a="reveal">Reveal the truth</button>`},
+ swipe(c,d){if(d>0)c.yes++;c.i++;c.step=c.i<S.players.length?'cover':'guess';render()},
+ burn(c){if(c.i)c.step='cover';c.i=c.yes=0;c.t=fill(draw('bal'))}},
+rock:{n:1,name:'Rock and a hard place',who:'knight',bg:B,fg:P,rule:'Bet on which one the court will choose. Then make them choose.',
+ deal(c){c.step='bet';[c.a,c.b]=draw('wyr').split('~')},
+ view(c){const o={a:c.a,b:c.b};return c.step==='bet'?card({...o,top:'Would you rather…',l:['A','the court picks this'],r:['B','the court picks this'],burn:1}):
+  card({...o,top:'Which side won?',l:['A won',''],r:['B won',''],extra:['Dead heat','tie']})},
+ count:['Vote!','res'],
+ swipe(c,d){if(c.step==='bet'){c.bet=d;return doCount(c)}
+  const p=holder(),win=c.bet===d,m=drink()?'Everyone in the minority takes 2 sips.':'Everyone in the minority must explain themselves.';if(win)p.score+=2;verdict(win?'+2':'0',win?`${p.name} knows you too well`:`${p.name} misjudged you all`,m,win)},
+ burn(c){[c.a,c.b]=draw('wyr').split('~')}},
+meld:{n:1,name:'Come together',who:'pair',bg:H,fg:I,rule:'{h} and {p}, look at each other. On three, both say your answer. Same answer, 2 points each.',
+ deal(c){c.step='q';c.k=0;c.hit=0;c.t=fill(draw('mel'));const o=S.players.map((_,i)=>i).filter(i=>i!==S.who);c.p=one(o)},
+ view(c){return c.step==='q'?card({who:'pair',art:P,pip:2,lead:`${holder().name} and ${S.players[c.p].name}, on three, say…`,say:c.t+'.',go:['Count us in','count'],burn:1,sub:`Round ${c.k+1} of 3`}):
+  card({who:'pair',art:P,say:'Did you say the same thing?',l:['Not even close',''],r:['Matched','+2 each']})},
+ count:['Say it!','res'],
+ swipe(c,d){const a=holder(),b=S.players[c.p];if(d>0){c.hit++;a.score+=2;b.score+=2;sfx.win()}
+  if(++c.k<3){c.step='q';c.t=fill(draw('mel'));return render()}
+  if(c.hit){a.match+=c.hit;b.match+=c.hit;verdict('+'+c.hit*2,`${a.name} and ${b.name}`,`${c.hit} out of 3. ${one(SNARK.match)}`,1,1)}else{punish(a,2);punish(b,2);verdict('0',`${a.name} and ${b.name}: ${sip(2)} each`,one(SNARK.nomatch),0,1)}},
+ burn(c){c.t=fill(draw('mel'))}},
+decree:{n:1,name:'Royal decree',who:'queen',bg:L,fg:I,rule:"You're the law now. Choose a rule. It lasts until your next turn.",
+ deal(c){c.step='pick';c.a=fill(draw('dec'));c.b=fill(draw('dec'))},
+ view:c=>card({a:c.a,b:c.b,top:'Pass a law',l:['Decree A',''],r:['Decree B',''],burn:1}),
+ swipe(c,d){const t=d<0?c.a:c.b;S.laws.push({t,left:S.players.length});sfx.win();verdict('§','It is the law',`${t} Tap the law at the top to report anyone who breaks it.`,1)},
+ burn(c){c.a=fill(draw('dec'));c.b=fill(draw('dec'))}}
+};
+const word=()=>{let p=WORDS.filter(w=>!used.has(w));if(!p.length){WORDS.forEach(w=>used.delete(w));p=WORDS}const w=one(p);used.add(w);store('used',[...used]);return w};
+
+/* ---------- card view ---------- */
+const size=t=>t.length<52?'s':t.length>125?'l':'';
+const btns=(l,r)=>`<div class="two"><button data-a="L">${esc(l[0])}${l[1]?`<small>${esc(l[1])}</small>`:''}</button><button data-a="R">${esc(r[0])}${r[1]?`<small>${esc(r[1])}</small>`:''}</button></div>`;
+function card(o){
+ const sw=o.l?' sw':'';
+ return`${bar()}${laws()}<div class="deck"><article class="card in${sw}" style="--art:${o.art||P}">
+ ${o.l?`<span class="stamp r">${esc(o.r[0])}</span><span class="stamp x">${esc(o.l[0])}</span>`:''}${o.clock?'<div class="clock"><i></i></div>':''}
+ ${o.a?`<div class="ab"><p class="lead">${esc(o.top)}</p><span class="g">A</span><p class="${size(o.a)==='s'?'':'l'}">${esc(o.a)}</p></div><div class="ab"><span class="g">B</span><p class="${size(o.b)==='s'?'':'l'}">${esc(o.b)}</p></div>`:
+ `<div class="art">${o.pip?`<span class="pip">+${o.pip}</span>`:''}${art(o.who)}</div><div class="body">${o.lead?`<p class="lead">${esc(o.lead)}</p>`:''}${o.word?`<p class="word">${esc(o.word)}</p>`:`<p class="say ${size(o.say)}">${esc(o.say)}</p>`}${o.order?`<p class="order">${esc(o.order)}</p>`:''}${o.sub?`<p class="lead">${esc(o.sub)}</p>`:''}</div>`}
+ </article></div>${o.l?btns(o.l,o.r):`<button class="big" data-a="${o.go[1]}">${esc(o.go[0])}</button>`}
+ <div class="under">${o.burn?'<button class="link" data-a="burn">Burn this card, no penalty</button>':o.extra?`<button class="link" data-a="${o.extra[1]}">${esc(o.extra[0])}</button>`:''}</div>`}
+const ICON={menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',mail:'<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 6l9 8 9-8"/></svg>'};
+const bar=()=>{const c=S.cur,run=c.step==='run';return`<div class="bar"><b>${c.step==='pass'?`Turn ${S.turn+1} of ${S.total}. Pass the phone to`:`${esc(holder().name)} · ${M[c.mode].name}`}</b>${run?'':`${S.opts.errands?`<button class="ico" data-a="errands" aria-label="Secret missions">${ICON.mail}</button>`:''}<button class="ico" data-a="menu" aria-label="Menu and scores">${ICON.menu}</button>`}</div>`};
+const laws=()=>S.laws.length&&S.cur.step!=='run'?`<button class="law" data-a="laws">${S.laws.length>1?`${S.laws.length} laws in force. Latest: `:'The law: '}${esc(S.laws.at(-1).t)} <u>Report someone</u></button>`:'';
+
+/* ---------- screens ---------- */
+const V={
+title(){const g=load('game',null);return`<section class="stage title"><h1>Royally Indecent</h1><div class="court">${poster()}</div><p>One phone, three to twelve players, no dignity.</p>
+ <button class="big" data-a="setup">We're all 18 or over. Begin</button>${g?`<button class="big alt" data-a="resume">Back to ${esc(g.players[g.who]?.name??'the last game')}'s turn</button>`:''}
+ <p class="foot">Nobody has to do anything. Any card can be burned, with no penalty and no explaining.</p></section>`},
+setup(){const o=S.opts,r=(k,v,b,s)=>`<label><input type="radio" name="${k}" value="${v}" ${o[k]==v?'checked':''}><span><b>${b}</b><small>${s}</small></span></label>`,
+ ck=(id,on,b,s)=>`<label><input type="checkbox" id="${id}" ${on?'checked':''}><span><b>${b}</b>${s?`<small>${s}</small>`:''}</span></label>`;
+ return`<section class="stage page setup"><h2>Summon the court</h2>
+ <div><h3>Who's playing?</h3><form class="row" data-f="add"><input class="grow" type="text" id="name" maxlength="14" placeholder="Name" autocomplete="off" aria-label="Player name" value="${esc(S.draft)}"><button class="big add">Add</button></form>
+ <div class="chips">${S.players.map((p,i)=>`<button data-a="drop" data-v="${i}" aria-label="Remove ${esc(p.name)}">${esc(p.name)}<span>×</span></button>`).join('')}</div>
+ <p class="note" style="margin-top:10px">${S.players.length<3?`Add ${3-S.players.length} more to start. Go in the order you're sitting.`:S.players.length>=12?'Full house. Twelve is the limit.':'Tap a name to remove it.'}</p></div>
+ <div><h3>How bad should it get?</h3><div class="opts">${r('heat',1,'Cheeky','Flirty and silly. Safe with colleagues, just about.')}${r('heat',2,'Filthy','Sex lives, bad decisions, mild contact.')}${r('heat',3,'Banishable','Nothing is sacred. Good friends only.')}</div></div>
+ <div><h3>What's allowed?</h3><p class="note" style="margin-bottom:10px">Ask the room. If one person isn't keen, untick it.</p><div class="opts duo">${[['t','Touching'],['e','Exes'],['p','Phones'],['c','Clothes off']].map(([k,n])=>ck('ok-'+k,!o.off.includes(k),n)).join('')}</div></div>
+ <div><h3>How long have you got?</h3><div class="opts">${r('len',14,'A quickie','About 20 minutes')}${r('len',28,'A long night','About 45 minutes')}${r('len',50,'Until dawn','Over an hour, or stop whenever')}</div></div>
+ <div><h3>House rules</h3><div class="opts">${ck('drink',o.drink,'Drinks as penalties','Sips of anything. Untick to lose points instead.')}${ck('errands',o.errands,'Secret missions','Everyone gets a private task to pull off during the game.')}</div></div>
+ <div><h3>Add your own cards</h3><form data-f="own"><select id="ownk" aria-label="Kind of card"><option value="con">Confession</option><option value="dare">Dare</option><option value="fin">Most likely to…</option><option value="bal">Secret ballot, yes or no</option></select>
+ <textarea id="ownt" maxlength="160" aria-label="Your card" placeholder="Bring up the Barcelona incident" style="margin:8px 0"></textarea><button class="big alt" style="box-shadow:none">Slip it into the deck</button></form><p class="note" style="margin-top:8px">Write {p} and the game puts in a random player's name.</p>
+ <ul class="own">${own.map((c,i)=>`<li><span>${esc(c.t)}</span><button class="link" data-a="unown" data-v="${i}">Remove</button></li>`).join('')}</ul></div>
+ <div class="sticky"><button class="big" data-a="start" ${S.players.length<3?'disabled':''}>Open the court</button></div></section>`},
+deal(){const p=S.players[S.i];return`<section class="stage pass">${S.show?`<div class="mid"><p>${esc(p.name)}'s secret mission</p><h2>${esc(p.mis)}</h2><p>Do it at any point tonight without being rumbled. Then tap the envelope to claim 4 scandal.</p></div><button class="big" data-a="dealt">Hide it and pass on</button><div class="under"><button class="link" data-a="reroll">Not that one</button></div>`:
+ `<div><p>Secret missions. Pass the phone to</p><h2 class="${p.name.length>8?'long':''}">${esc(p.name)}</h2></div><div class="art">${art('spy')}</div><button class="big" data-a="peek">I'm ${esc(p.name)}, show me</button>`}</section>`},
+game(){const c=S.cur,m=M[c.mode],p=holder();
+ if(c.step==='pass')return`<section class="stage pass">${bar()}${laws()}<div><h2 class="${p.name.length>8?'long':''}">${esc(p.name)}</h2><p class="mode">${m.name}</p><p class="rule">${esc(m.rule.replace('{h}',p.name).replace('{p}',S.players[c.p]?.name??''))}</p></div>${drink()&&S.turn&&S.turn%9===0?'<p class="water">Water round. Everyone drinks some actual water first.</p>':''}<div class="art">${art(m.who)}</div><button class="big" data-a="open">I'm ${esc(p.name)}, deal</button></section>`;
+ if(c.step==='count')return`<section class="stage"><div class="count" aria-live="assertive">3</div></section>`;
+ if(c.step==='verdict'){const v=c.v,last=S.turn+1>=S.total,nx=S.players[(S.who+1)%S.players.length];return`<section class="stage">${bar()}<div class="mid verdict"><span class="g">${esc(v.big)}</span><h2>${esc(v.head)}</h2><p>${esc(v.line)}</p></div><button class="big" data-a="next">${last?'See who wins':`Next: ${esc(nx.name)}`}</button><div class="under">${before&&!v.fixed?'<button class="link" data-a="undo">Undo</button>':''}</div></section>`}
+ return`<section class="stage">${m.view(c)}</section>`},
+fin(){const s=[...S.players].sort((a,b)=>b.score-a.score),top=s[0].score,win=s.filter(p=>p.score===top),lose=s.filter(p=>p.score===s.at(-1).score&&p.score<top);
+ const best=(k)=>{const m=Math.max(...S.players.map(p=>p[k]));return m>0?[list(S.players.filter(p=>p[k]===m).map(p=>p.name)),m]:null};
+ const aw=[['no','Royal prude',n=>`Refused ${n}`],['acc','Most accused',n=>`Pointed at in ${n} round${n>1?'s':''}`],['fool','Silver tongue',n=>`Fooled the court ${n===1?'once':n+' times'}`],['filth','Filthiest mouth',n=>`Ruined ${n} innocent word${n>1?'s':''}`],['did','No shame at all',n=>`Went through with ${n}`],['fast','Quickest finisher',n=>`Beat the clock ${n===1?'once':n+' times'}`],['done','Master of whispers',n=>`Pulled off ${n} secret mission${n>1?'s':''}`],['sips','Royal sponge',n=>`${n} sips. Get this one some water`]].map(([k,t,f])=>{const b=best(k);return b&&`<div><span class="g">${t}</span><b>${esc(b[0])}</b><br>${f(b[1])}</div>`}).filter(Boolean);
+ const mis=S.opts.errands?S.players.filter(p=>p.mis):[];
+ return`<section class="stage page fin"><div class="hero">${art('queen')}<h2>${esc(list(win.map(p=>p.name)))}</h2><p>${win.length>1?'share the crown':'wears the crown'} with ${top} scandal, and no morals.</p></div>
+ <div><h3>The whole sorry court</h3><div class="score">${bars(s)}</div></div>
+ ${lose.length?`<div><h3>${esc(list(lose.map(p=>p.name)))} must pay</h3>${S.pay?`<p style="font-size:23px;line-height:1.2">${esc(S.pay)}</p>`:`<p style="margin-bottom:12px">${esc(list(win.map(p=>p.name)))} picks the punishment.</p><div class="opts">${S.fft.map((t,i)=>`<button class="big ${i?'':'alt'}" style="font-size:19px;padding:14px" data-a="pay" data-v="${i}">${esc(t)}</button>`).join('')}</div><div class="under"><button class="link" data-a="refft">Burn both, draw two more</button></div>`}</div>`:''}
+ ${aw.length?`<div><h3>Honours and dishonours</h3><div class="aw">${aw.join('')}</div></div>`:''}
+ ${mis.length?`<div><h3>What they were up to</h3><p class="note">Missions nobody finished:</p><ul class="own">${mis.map(p=>`<li><span><b>${esc(p.name)}:</b> ${esc(p.mis)}</span></li>`).join('')}</ul></div>`:''}
+ <div style="display:grid;gap:14px"><button class="big" data-a="again">Same court, go again</button><button class="big alt" data-a="setup">Change players or rules</button></div></section>`}
+};
+const bars=s=>{const m=Math.max(1,s[0].score);return s.map(p=>`<span>${esc(p.name)}</span><i class="${p.score===s[0].score?'top':''}" style="width:${Math.max(1,p.score/m*100)}%"></i><b>${p.score}</b>`).join('')};
+function render(){
+ timers.forEach(clearTimeout);timers=[];busy=false;
+ let bg=C,fg=W;if(S.screen==='game'){bg=M[S.cur.mode].bg;fg=M[S.cur.mode].fg}else if(S.screen==='deal'){bg=D;fg=P}
+ document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--fg',fg);document.body.style.setProperty('--go',bg===L?H:L);
+ app.innerHTML=V[S.screen]();save();
+ if(S.screen==='game'){const c=S.cur;if(c.step==='count')tickCount(c);if(c.step==='run')M[c.mode].run(c)}
+ bind()}
+/* redraw a running card without restarting its clock */
+function soft(){const k=app.querySelector('.card'),n=k.cloneNode(true);n.className='card in sw';n.style.transform='';n.querySelector('.word').textContent=S.cur.w;n.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);k.replaceWith(n);busy=false;bind()}
+
+
+/* ---------- clocks ---------- */
+function clock(sec,done){const end=Date.now()+sec*1000;let last=sec+1;
+ const f=()=>{const left=(end-Date.now())/1000,i=app.querySelector('.clock i');if(i)i.style.transform=`scaleX(${Math.max(0,left/sec)})`;
+  const s=Math.ceil(left);if(s<last){last=s;if(s>0&&(s<=5||sec<10))sfx.tick()}
+  if(left<=0){sfx.end();buzz([80,60,200]);return done()}after(60,f)};f()}
+function doCount(c){c.step='count';render()}
+function tickCount(c){const el=app.querySelector('.count'),[w,nx]=M[c.mode].count;let n=3;sfx.tick();
+ const f=()=>{n--;if(n>0){el.textContent=n;sfx.tick();buzz(30);after(800,f)}else{el.textContent=w;el.classList.add('w');sfx.go();buzz(200);after(1700,()=>{c.step=nx;render()})}};after(800,f)}
+
+/* ---------- turns ---------- */
+const COUNT=['score','sips','did','no','acc','fool','filth','fast','done','match'];
+const reset=p=>{COUNT.forEach(k=>p[k]=0);p.mis='';return p};
+function newBag(){const b=[];for(const k in M)for(let i=0;i<M[k].n;i++)b.push(k);
+ for(let t=0;t<60;t++){shuf(b);if(b.every((k,i)=>!i||b[i-1]!==k))break}return b}
+function begin(){S.players.forEach(reset);S.turn=0;S.who=0;S.laws=[];S.pay='';S.fft=[];before=null;
+ S.total=Math.ceil(S.opts.len/S.players.length)*S.players.length;S.bag=newBag();const i=S.bag.indexOf('fingers');S.bag.splice(i,1);S.bag.push('fingers');
+ awake();if(S.opts.errands){S.players.forEach(p=>p.mis=draw('mis'));S.screen='deal';S.i=0;S.show=false;render()}else deal()}
+function deal(){S.screen='game';if(!S.bag.length)S.bag=newBag();const mode=S.bag.pop();const c=S.cur={mode};before=null;M[mode].deal(c);c.first=c.step;c.step='pass';render()}
+function verdict(big,head,line,good,fixed){S.cur.v={big,head,line,fixed};S.cur.step='verdict';good?sfx.win():sfx.lose();render()}
+function next(){S.turn++;if(S.turn>=S.total)return finish();
+ S.laws.forEach(l=>l.left--);S.laws=S.laws.filter(l=>l.left>0);S.who=(S.who+1)%S.players.length;deal()}
+function finish(){S.screen='fin';S.fft=[draw('fft'),draw('fft')];store('game',null);sfx.win();render();scrollTo(0,0)}
+function redeal(){S.who%=S.players.length;deal()}
+function swipe(d){const c=S.cur;before=JSON.stringify(S);sfx.swish();M[c.mode].swipe(c,d)}
+
+/* ---------- swiping ---------- */
+function fly(d){const k=app.querySelector('.card.sw');if(!k||busy)return;busy=true;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return swipe(d);
+ k.classList.remove('in','back');k.classList.add('fly');k.querySelector(d>0?'.stamp.r':'.stamp.x').style.opacity=1;k.style.transform=`translate(${d*130}%,30px) rotate(${d*24}deg)`;setTimeout(()=>{if(k.isConnected)swipe(d)},230)}
+function bind(){const k=app.querySelector('.card.sw');if(!k)return;let x0=null,dx=0,t0;
+ const r=k.querySelector('.stamp.r'),l=k.querySelector('.stamp.x');
+ k.onpointerdown=e=>{if(busy)return;x0=e.clientX;dx=0;t0=Date.now();k.setPointerCapture(e.pointerId);k.classList.remove('in','back');k.classList.add('drag')};
+ k.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;k.style.transform=`translate(${dx}px,${Math.abs(dx)*.06}px) rotate(${dx*.06}deg)`;r.style.opacity=Math.min(1,Math.max(0,dx/70));l.style.opacity=Math.min(1,Math.max(0,-dx/70))};
+ const up=e=>{if(x0===null)return;x0=null;k.classList.remove('drag');const v=Math.abs(dx)/(Date.now()-t0);
+  if(e.type==='pointerup'&&(Math.abs(dx)>95||(Math.abs(dx)>35&&v>.5)))return fly(Math.sign(dx));k.classList.add('back');k.style.transform='';r.style.opacity=l.style.opacity=0};
+ k.onpointerup=k.onpointercancel=up}
+addEventListener('keydown',e=>{if(sheet.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')fly(-1);if(e.key==='ArrowRight')fly(1)});
+
+/* ---------- sheets ---------- */
+const open=h=>{sheet.innerHTML=`<div class="sheet" tabindex="-1" autofocus>${h}<button class="big" style="box-shadow:none" data-a="close">Back to the game</button></div>`;if(!sheet.open)sheet.showModal();sheet.scrollTop=0};
+const ranked=()=>[...S.players].sort((a,b)=>b.score-a.score);
+const menu=()=>open(`<h2>Scandal so far</h2><div class="score">${bars(ranked())}</div><p class="note">Turn ${Math.min(S.turn+1,S.total)} of ${S.total}. Most scandal at the end wins.</p>
+ <div><h3>Coming and going</h3><form class="row" data-f="late"><input type="text" class="grow" id="late" maxlength="14" placeholder="Somebody just arrived" aria-label="New player's name" autocomplete="off"><button class="big add" style="box-shadow:none">Add</button></form>
+ ${S.players.length>3?`<p class="note" style="margin-top:10px">Someone's gone home? Tap to remove them. This turn gets dealt again.</p><div class="chips">${S.players.map((p,i)=>`<button data-a="leave" data-v="${i}">${esc(p.name)}<span>×</span></button>`).join('')}</div>`:''}</div>
+ <div><h3>If anyone asks</h3><ul><li>Swipe right to accept, left to refuse. The buttons do the same.</li><li>Burn any card you don't like. No penalty, no explaining.</li><li>A dare that involves someone else needs their yes too.</li><li>A sip is a sip, of whatever you're drinking.</li></ul></div>
+ <div class="row"><button class="big alt" style="box-shadow:none;border:2px solid" data-a="mute">Sound: ${mute?'off':'on'}</button><button class="big alt" style="box-shadow:none;border:2px solid" data-a="stop">End the game</button></div>`);
+const errands=()=>open(`<h2>Secret missions</h2><p>Whose mission? Take the phone and turn away.</p><div class="names">${S.players.map((p,i)=>`<button data-a="mine" data-v="${i}">${esc(p.name)}</button>`).join('')}</div>`);
+const mine=i=>{const p=S.players[i];open(`<h2>${esc(p.name)}</h2><p class="secret">${esc(p.mis)}</p><button class="big" data-a="claim" data-v="${i}">I pulled it off, +4 scandal</button><button class="link" data-a="swap" data-v="${i}">Burn it and draw another</button>`)};
+const lawSheet=()=>open(`<h2>The law</h2><ul>${S.laws.map((l,i)=>`<li>${esc(l.t)} <b>${l.left} turn${l.left>1?'s':''} left.</b> <button class="link" data-a="strike" data-v="${i}">Strike it out</button></li>`).join('')}</ul><p>Who broke it? They ${drink()?'take a sip':'lose a point'}.</p><div class="names">${S.players.map((p,i)=>`<button data-a="snitch" data-v="${i}">${esc(p.name)}</button>`).join('')}</div>`);
+
+/* ---------- actions ---------- */
+const A={
+ setup(){S.screen='setup';render();scrollTo(0,0)},
+ resume(){const g=load('game',null);if(g){S=heal(g);awake();render()}},
+ drop(i){S.players.splice(i,1);render()},
+ unown(i){own.splice(i,1);store('own',own);render()},
+ start(){begin();scrollTo(0,0)},again(){begin();scrollTo(0,0)},
+ peek(){S.show=true;render()},reroll(){S.players[S.i].mis=draw('mis');render()},
+ dealt(){S.show=false;if(++S.i>=S.players.length)deal();else render()},
+ open(){S.cur.step=S.cur.first;render()},
+ L(){fly(-1)},R(){fly(1)},
+ burn(){M[S.cur.mode].burn(S.cur);sfx.swish();render()},
+ count(){doCount(S.cur)},run(){S.cur.step='run';render()},tell(){S.cur.step='tell';render()},ask(){S.cur.step='ask';render()},
+ sel(i){const s=S.cur.sel,k=s.indexOf(+i);k<0?s.push(+i):s.splice(k,1);render()},
+ sentence(){before=JSON.stringify(S);const g=S.cur.sel.map(i=>S.players[i]);g.forEach(p=>{p.score+=2;p.acc++;if(drink())p.sips++});verdict('+2',list(g.map(p=>p.name)),one(SNARK.point)+(drink()?` Take a sip${g.length>1?' each':''}.`:''),1)},
+ g(v){const c=S.cur;c.g=Math.min(S.players.length,Math.max(0,c.g+ +v));render()},
+ reveal(){const c=S.cur,p=holder(),n=S.players.length,d=Math.abs(c.g-c.yes),w=d===0?3:d===1?1:0;p.score+=w;
+  verdict(c.yes,`of ${n} said yes`,`${c.t} ${p.name} guessed ${c.g}${w?`, for ${w} scandal`:', which is miles off'}. ${c.yes===n?'All of you. Disgraceful.':c.yes===0?'Not one of you. Somebody is lying.':'Now, who?'}`,w>0,1)},
+ tie(){before=JSON.stringify(S);verdict('=','Dead heat',drink()?'The court is split. Everybody takes a sip.':'The court is split. Nobody gets anything.',0)},
+ next,undo(){if(before){S=heal(JSON.parse(before));before=null;render()}},
+ pay(i){S.pay=S.fft[i];sfx.end();const y=scrollY;render();scrollTo(0,y)},
+ menu,errands,laws:lawSheet,mine,close(){sheet.close()},
+ claim(i){const p=S.players[i];p.score+=4;p.done++;p.mis=draw('mis');sfx.win();save();open(`<h2>+4 for ${esc(p.name)}</h2><p>Confess to the room what you did. Then come back for this:</p><p class="secret">A new mission is waiting under your name.</p>`)},
+ swap(i){S.players[i].mis=draw('mis');save();mine(i)},
+ snitch(i){const p=S.players[i];punish(p,1);save();sfx.lose();open(`<h2>${esc(p.name)}: ${sip(1)}</h2><p>Justice is swift, and enjoys its work.</p>`)},
+ strike(i){S.laws.splice(i,1);sheet.close();render()},
+ refft(){S.fft=[draw('fft'),draw('fft')];const y=scrollY;render();scrollTo(0,y)},
+ mute(){mute=!mute;store('mute',mute);menu()},
+ stop(){const b=sheet.querySelector('[data-a=stop]');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? End it';return}sheet.close();finish()},
+ leave(i){i=+i;S.players.splice(i,1);if(i<S.who)S.who--;sheet.close();redeal()}
+};
+const addName=n=>{n=n.trim().slice(0,14);if(!n||S.players.length>=12)return false;if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase()))n=n.slice(0,11)+' II';if(S.players.some(p=>p.name===n))return false;S.players.push(reset({name:n}));return true};
+const F={
+ add(){addName($('#name').value);S.draft='';const y=scrollY;render();scrollTo(0,y);$('#name').focus({preventScroll:true})},
+ late(){if(addName($('#late').value)){const p=S.players.at(-1);if(S.opts.errands)p.mis=draw('mis');p.score=ranked().at(-2)?.score??0;if(S.cur.mode==='ballot'&&S.cur.step!=='verdict'){sheet.close();redeal()}else{render();menu()}}},
+ own(){const t=$('#ownt').value.trim();if(!t)return;own.push({k:$('#ownk').value,t:$('#ownk').value==='fin'?t.replace(/\?+$/,''):t});store('own',own);const y=scrollY;render();scrollTo(0,y)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v)});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.f]?.()});
+document.addEventListener('input',e=>{if(e.target.id==='name')S.draft=e.target.value});
+document.addEventListener('change',e=>{const t=e.target,o=S.opts;if(t.name==='heat'||t.name==='len')o[t.name]=+t.value;else if(t.id==='drink'||t.id==='errands')o[t.id]=t.checked;else if(t.id.startsWith('ok-')){const k=t.id[3];o.off=o.off.replace(k,'')+(t.checked?'':k)}else return;save()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.screen==='game')awake()});
+
+/* put a saved game back somewhere safe: never mid-countdown, never on a secret */
+function heal(g){g={...fresh(),...g};const c=g.cur;if(g.screen==='deal')g.show=false;
+ if(g.screen==='game'&&c){if(c.step==='run')c.step='ready';if(c.step==='count')c.step=c.first;if(c.step==='secret')c.step='pass';if(c.step==='ask')c.step='cover'}return g}
+const start=d=>{if(d&&d.v===1)S=heal(d);S.players.forEach(p=>COUNT.forEach(k=>p[k]??=0));render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
